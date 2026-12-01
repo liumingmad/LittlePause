@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>片刻 · 给自己一点时间</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pet.css"><script type="module" src="reminder.js"></script></head>
+<body class="reminder-page theme-water"><main class="reminder-shell">
+<header class="reminder-topbar"><span class="reminder-brand">片刻 <span>· 给自己一点时间</span></span><button class="round-close" id="close-reminder" type="button" aria-label="关闭提醒"></button></header>
+<div class="moment-label"><span class="moment-line"></span><span id="moment-label">A MOMENT FOR YOU</span><span class="moment-line"></span></div>
+<h1 id="reminder-title">给自己一点时间</h1><p class="reminder-message" id="reminder-message">正在准备你的提醒…</p>
+<section class="scene"><div class="scene-glow"></div><img id="scene-art" src="assets/water.svg" alt=""><div id="pet-stage" class="pet-stage" hidden></div><div class="scene-caption"><span id="scene-tag">HYDRATE & FEEL GOOD</span><span id="scene-icon"></span></div></section>
+<div id="pet-toolbar" class="pet-toolbar" hidden><span class="pet-narration">旁白：主人，请喝水</span><div class="pet-tool-buttons"><button type="button" class="pet-switch" id="switch-pet" hidden>换位伙伴</button><button type="button" class="pet-audio" id="play-narration" aria-label="播放旁白：主人，请喝水">▷ 播放旁白</button></div></div><audio id="pet-audio" src="assets/pets/please-drink.wav" preload="auto"></audio>
+<section class="reminder-detail"><div><span class="detail-label" id="detail-label">今日饮水</span><strong id="detail-value">0 <small>/ 2,000 ml</small></strong></div><span class="detail-note" id="detail-note">一杯水，一点好状态</span><div class="detail-track"><span id="detail-progress"></span></div></section>
+<div class="reminder-actions"><button class="primary-button" id="complete" type="button">完成</button><p id="confirmation-note" class="confirmation-note" hidden>本轮仅可确认一次 · 确认后首页水位才会上升</p><button class="snooze-button" id="snooze" type="button">10 分钟后提醒我</button></div>
+<footer class="reminder-footer"><span id="queue-label">小小的照顾，刚刚好。</span><span id="preview-tag" hidden>预览模式</span><a href="credits.html" target="_blank" rel="noopener" id="pet-credits" hidden>素材来源</a></footer>
+</main><div id="toast" class="toast" role="status" hidden></div></body></html>

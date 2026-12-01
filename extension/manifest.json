@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "片刻 · 日常提醒",
+  "version": "1.1.0",
+  "description": "给忙碌留一点空隙。喝水、吃饭、起身活动和上下班打卡，也可以创建自己的定时提醒。",
+  "minimum_chrome_version": "120",
+  "permissions": ["alarms", "storage"],
+  "background": {"service_worker": "background.js", "type": "module"},
+  "action": {"default_title": "片刻 · 日常提醒", "default_popup": "popup.html", "default_icon": {"16":"assets/icon-16.png","32":"assets/icon-32.png","48":"assets/icon-48.png","128":"assets/icon-128.png"}},
+  "icons": {"16":"assets/icon-16.png","32":"assets/icon-32.png","48":"assets/icon-48.png","128":"assets/icon-128.png"},
+  "content_security_policy": {"extension_pages": "script-src 'self'; object-src 'self'"}
+}

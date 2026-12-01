@@ -1,0 +1,41 @@
+"""Package an installable unpacked extension; Python standard library only."""
+from pathlib import Path
+import json
+import hashlib
+import zipfile
+import wave
+import re
+root = Path(__file__).resolve().parents[1]
+source = root / 'extension'
+manifest = json.loads((source / 'manifest.json').read_text())
+assert manifest['manifest_version'] == 3
+for path in [manifest['background']['service_worker'], manifest['action']['default_popup'], *manifest['icons'].values()]:
+    assert (source / path).is_file(), f'Missing extension file: {path}'
+# Verify local resources so a package cannot silently ship missing pet heads/audio.
+for file in source.glob('*'):
+    if file.suffix not in {'.html', '.js'}:
+        continue
+    text = file.read_text()
+    paths = re.findall(r"(?:src|href)=[\"']([^\"']+)[\"']", text) if file.suffix == '.html' else re.findall(r"from\s+[\"']([^\"']+)[\"']", text)
+    paths += re.findall(r"[\"'](assets/[^\"'${}]+)[\"']", text)
+    for relative in paths:
+        if relative.startswith(('https:', '#')):
+            continue
+        assert (file.parent / relative).is_file(), f'Missing resource referenced by {file.name}: {relative}'
+with wave.open(str(source / 'assets/pets/please-drink.wav')) as audio:
+    assert audio.getnframes() / audio.getframerate() > 1, 'Narration must contain audio'
+dest = root / 'dist'
+dest.mkdir(exist_ok=True)
+archive = dest / f"片刻提醒-Chrome-v{manifest['version']}.zip"
+with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
+    for file in sorted(source.rglob('*')):
+        if file.is_file() and not file.name.startswith('.'):
+            z.write(file, 'pianke-reminder/' + file.relative_to(source).as_posix())
+    z.writestr('安装说明.txt', '片刻 · 日常提醒\n\n1. 解压本压缩包。\n2. Chrome 打开 chrome://extensions\n3. 打开右上角「开发者模式」。\n4. 点击「加载已解压的扩展程序」。\n5. 选择解压出来的 pianke-reminder 文件夹。\n6. 将插件固定到工具栏，点击图标即可使用。\n\n点提醒右侧的「预览」可以立即查看弹窗。需要 Chrome 保持运行；电脑休眠可能延迟提醒。\n所有数据仅保存在本机 Chrome 中。\n')
+    z.write(root / 'README.md', '使用说明.md')
+with zipfile.ZipFile(archive) as z:
+    assert z.testzip() is None
+    assert 'pianke-reminder/manifest.json' in z.namelist()
+digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+(dest / 'SHA256SUMS.txt').write_text(f'{digest}  {archive.name}\n')
+print(f'Created: {archive}\nSize: {archive.stat().st_size:,} bytes\nSHA256: {digest}')

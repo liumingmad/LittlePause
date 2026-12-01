@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaults,nextTime,validateReminder,dayKey} from '../extension/core.js';
+process.env.TZ='Asia/Shanghai';
+const at=s=>new Date(s+'+08:00').getTime();
+test('four defaults include both workday clock-in times',()=>{const s=defaults(at('2026-10-22T10:00:00'));assert.equal(s.reminders.length,4);assert.deepEqual(s.reminders.map(r=>r.type),['water','meal','stretch','work']);assert.deepEqual(s.reminders[3].times,['09:00','18:00']);assert.equal(s.reminders[0].nextAt,at('2026-10-22T11:00:00'));});
+test('daily schedule moves from morning to evening, then skips weekend',()=>{const r=defaults().reminders[3];assert.equal(nextTime(r,at('2026-10-23T09:00:00')),at('2026-10-23T18:00:00'));assert.equal(nextTime(r,at('2026-10-23T18:00:00')),at('2026-10-26T09:00:00'));});
+test('interval schedule respects allowed hours and weekdays',()=>{const r={...defaults().reminders[0],days:[1,2,3,4,5]};assert.equal(nextTime(r,at('2026-10-23T17:00:00')),at('2026-10-23T18:00:00'));assert.equal(nextTime(r,at('2026-10-23T17:01:00')),at('2026-10-26T09:00:00'));assert.equal(nextTime(r,at('2026-10-22T06:00:00')),at('2026-10-22T09:00:00'));});
+test('daily multiple times are strict and one-time rules stop after firing',()=>{const once={enabled:true,mode:'once',at:at('2026-10-23T12:00:00')};assert.equal(nextTime(once,once.at),null);assert.equal(nextTime({...once,enabled:false},once.at-1000),null);});
+test('local calendar rollover and leap day are supported',()=>{assert.equal(dayKey(at('2028-02-29T23:59:00')),'2028-02-29');const r={enabled:true,mode:'daily',days:[0,1,2,3,4,5,6],times:['00:00']};assert.equal(nextTime(r,at('2026-12-31T23:59:00')),at('2027-01-01T00:00:00'));});
+test('reject malformed schedules and normalize valid fields',()=>{const base={...defaults().reminders[0]};assert.throws(()=>validateReminder({...base,days:[]}),/至少/);assert.throws(()=>validateReminder({...base,interval:0}),/间隔/);assert.throws(()=>validateReminder({...base,start:'18:00',end:'09:00'}),/结束/);assert.throws(()=>validateReminder({...base,mode:'daily',times:['25:00']}),/有效/);assert.throws(()=>validateReminder({...base,mode:'once',at:Date.now()-1000}),/未来/);assert.equal(validateReminder({...base,title:'  喝水  '}).title,'喝水');});
