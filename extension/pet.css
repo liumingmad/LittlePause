@@ -37,3 +37,5 @@
 @media(prefers-reduced-motion:reduce){.pet-stage *{animation:none!important}.pet-pour-arm,.pet-stream{opacity:0}.pet-serve-arm{opacity:1}.pet-receive-cup{transform:translate(-32px,-4px) scale(1.02)}.pet-scene-water{transform:translateY(0)}.hydration-fill{transition:none}}
 #pet-credits{color:inherit;text-underline-offset:3px;font-size:7px}.credits-page{width:auto;max-width:720px;margin:30px auto;padding:25px;background:#f5f3ed;color:#354c3e;line-height:1.9}.credits-page h1{font:500 28px/1.5 var(--serif)}.credits-page h2{font-size:17px;margin:25px 0 8px}.credits-page p{font-size:13px}.credits-page a{color:#557953;text-underline-offset:3px}
 #pet-settings,#avatar-source{color:inherit;text-underline-offset:3px;font-size:7px}
+
+.pet-narration{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pet-tool-buttons{flex-shrink:0}

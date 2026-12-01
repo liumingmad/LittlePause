@@ -19,17 +19,17 @@
           <div id="avatar-results" class="avatar-results" aria-label="照片搜索结果"></div>
           <button type="button" id="more-avatars" class="text-button" hidden>再看一批照片 →</button>
           <section id="crop-panel" class="crop-panel" hidden aria-labelledby="crop-heading">
-            <div class="crop-heading"><h3 id="crop-heading">把脸放进圆框里</h3><p>放大并调整位置，头像与右侧动画同步预览。</p></div>
+            <div class="crop-heading"><h3 id="crop-heading">调整范围，自动去除背景</h3><p>将头部放大、居中，自动保留头发与脸部。照片仅在本机处理。</p></div>
             <div class="crop-layout"><div class="crop-view"><canvas id="crop-canvas" width="512" height="512" aria-label="头像裁切预览"></canvas></div><div class="crop-controls"><label for="crop-zoom">放大 <output id="zoom-value">1.0×</output></label><input id="crop-zoom" type="range" min="1" max="4" step="0.05" value="1"><label for="crop-x">左右位置</label><input id="crop-x" type="range" min="0" max="100" step="1" value="50"><label for="crop-y">上下位置</label><input id="crop-y" type="range" min="0" max="100" step="1" value="35"><button type="button" class="secondary-button" id="use-avatar">使用这张头像</button></div></div>
-            <p class="photo-attribution" id="crop-credit"></p>
+            <div class="cutout-feedback"><p id="cutout-status" role="status" aria-live="polite">正在准备透明头像…</p><button type="button" class="text-button" id="retry-cutout">重新抠图</button></div><p class="photo-attribution" id="crop-credit"></p>
           </section>
-          <div id="selected-avatar" class="selected-avatar" hidden><img id="selected-avatar-image" alt="已选头像"><div><strong id="selected-avatar-name"></strong><p id="selected-avatar-credit"></p><a id="selected-avatar-source" target="_blank" rel="noopener noreferrer">查看原图与许可 ↗</a></div></div>
+          <div id="selected-avatar" class="selected-avatar" hidden><img id="selected-avatar-image" alt="已选头像"><div><strong id="selected-avatar-name"></strong><p id="selected-avatar-credit"></p><a id="selected-avatar-source" target="_blank" rel="noopener noreferrer">查看原图与许可 ↗</a><button type="button" class="text-button" id="remove-saved-background">给已选头像去除背景 <span aria-hidden="true">→</span></button></div></div>
         </section>
       </section>
       <section class="settings-card" aria-labelledby="voice-heading">
-        <div class="section-title"><span class="section-number">02</span><div><h2 id="voice-heading">用喜欢的声音，说一句关心</h2><p>四种离线语音，可随时试听。</p></div></div>
+        <div class="section-title"><span class="section-number">02</span><div><h2 id="voice-heading">用喜欢的声音，说一句关心</h2><p>选择声音，写一句属于你的提醒，也可以随时试听。</p></div></div>
         <div id="voice-options" class="voice-options" role="group" aria-label="提醒语音"></div>
-        <div class="audio-settings"><div class="volume-setting"><label for="voice-volume">播放音量 <output id="volume-value">80%</output></label><input id="voice-volume" type="range" min="0" max="100" step="5" value="80"></div><label class="autoplay-setting"><input type="checkbox" id="voice-autoplay" checked><span><strong>提醒时自动播放</strong><small>关闭后仍可手动播放旁白</small></span></label></div>
+        <div class="narration-editor"><div class="narration-label"><label for="narration-text">提醒台词 <span>选填</span></label><span id="narration-count">0/40</span></div><textarea id="narration-text" maxlength="40" rows="2" placeholder="主人，请喝水。" aria-describedby="narration-status"></textarea><div class="narration-help"><p id="narration-status" role="status">留空时使用所选声音的默认台词和离线录音。</p><button type="button" class="text-button" id="reset-narration">恢复默认</button></div></div><div class="audio-settings"><div class="volume-setting"><label for="voice-volume">播放音量 <output id="volume-value">80%</output></label><input id="voice-volume" type="range" min="0" max="100" step="5" value="80"></div><label class="autoplay-setting"><input type="checkbox" id="voice-autoplay" checked><span><strong>提醒时自动播放</strong><small>关闭后仍可手动播放旁白</small></span></label></div>
         <p class="voice-footnote">均为普通合成语音，与头像人物的真实声音无关。浏览器阻止自动播放时，可在提醒窗口点击播放。</p>
       </section>
     </main>

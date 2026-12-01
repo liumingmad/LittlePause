@@ -61,6 +61,7 @@ try {
   await page.locator('#star-name').fill('测试明星');await page.locator('#search-avatars').click();await page.waitForSelector('.photo-choice');assert.equal(await page.locator('.photo-choice').count(),2);
   await page.locator('.photo-choice').nth(1).click();await page.waitForSelector('#crop-panel:not([hidden])');
   await page.locator('#crop-zoom').fill('2');await page.locator('#crop-x').fill('65');await page.locator('#crop-y').fill('20');
+  await page.waitForSelector('#crop-canvas[data-cutout=ready]');
   const crop=await page.locator('#crop-canvas').evaluate(c=>c.toDataURL());assert.ok(crop.startsWith('data:image/png;base64,'));
   await page.getByRole('button',{name:'使用这张头像',exact:true}).click();
   await page.getByRole('button',{name:'保存设置',exact:true}).click();await waitSaved(page);

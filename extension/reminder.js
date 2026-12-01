@@ -1,8 +1,9 @@
 import {TYPES,appearance,dayKey} from './core.js';
 import {icon,api,toast} from './ui.js';
 import {COMPANIONS,isCompanion,pickCompanion,companionFor} from './companions.js';
-import {mountPet} from './pet-scene.js';
-import {VOICES,normalizeSettings,resolveCompanionId} from './companion-settings.js';
+import {mountPet,setPetSpeech} from './pet-scene.js';
+import {normalizeSettings,resolveCompanionId,narrationFor} from './companion-settings.js';
+import {createNarrationPlayer} from './narration-player.js';
 
 const $=selector=>document.querySelector(selector);
 const query=new URLSearchParams(location.search);
@@ -14,26 +15,25 @@ const previewFallback=pickCompanion();
 let state,current,busy=false,activeSceneKey=null,activeVoice=null,activeAutoplay=null,narrationAttempt=0;
 let settings=normalizeSettings();
 const audio=$('#pet-audio');
+const narrator=createNarrationPlayer(audio,{
+  onState:state=>{$('#play-narration').textContent=state==='playing'?'♪ 正在播放':state==='ended'?'▷ 再听一次':'▷ 播放旁白';},
+  onError:(error,{automatic})=>{if(!automatic)toast(error.message);}
+});
 const tags={water:'HYDRATE & FEEL GOOD',meal:'SLOW DOWN & ENJOY',stretch:'MOVE A LITTLE, FEEL BETTER',work:'A GOOD DAY, WELL SPENT',custom:'MAKE TIME FOR YOURSELF'};
 $('#close-reminder').innerHTML=icon('close',20);
 
 async function narrate(automatic=false) {
   if(!current || current.type!=='water') return;
-  if(automatic&&!settings.autoplay)return;
   const attempt=++narrationAttempt;
-  audio.currentTime=0;
-  audio.volume=settings.volume;
   try {
-    await audio.play();
-    if(attempt===narrationAttempt)$('#play-narration').textContent='♪ 正在播放';
-  } catch {
+    await narrator.play(settings,{automatic});
+  } catch (error) {
     // Browsers may require a click before playing sound. The same local recording
     // remains available via the visible narration button, without remote TTS.
-    if(attempt===narrationAttempt){$('#play-narration').textContent='▷ 播放旁白';if(!automatic) toast('请点击旁白按钮重试播放');}
+    if(attempt===narrationAttempt){$('#play-narration').textContent='▷ 播放旁白';if(!automatic) toast(error.message);}
   }
 }
-function stopNarration(){narrationAttempt++;audio.pause();audio.currentTime=0;$('#play-narration').textContent='▷ 播放旁白';}
-audio.addEventListener('ended',()=>{$('#play-narration').textContent='▷ 再听一次';});
+function stopNarration(){narrationAttempt++;narrator.stop();$('#play-narration').textContent='▷ 播放旁白';}
 $('#play-narration').addEventListener('click',()=>narrate());
 $('#switch-pet').addEventListener('click',()=>{
   if(!isPreview) return;
@@ -63,21 +63,21 @@ function renderPet(type,companion) {
     stopNarration();activeVoice=null;
     return;
   }
-  const voice=VOICES[settings.voiceId];
+  const narration=narrationFor(settings),voiceKey=`${settings.voiceId}:${narration.text}:${narration.custom}`;
   const key=`${current.id}:${companion}:${companion==='custom'?settings.avatar.dataUrl:''}`;
-  const changed=activeSceneKey!==key||activeVoice!==settings.voiceId;
+  const changed=activeSceneKey!==key||activeVoice!==voiceKey;
   const turnedOffAutoplay=activeAutoplay===true&&!settings.autoplay;
   activeAutoplay=settings.autoplay;
   if(activeSceneKey!==key) {
     activeSceneKey=key;
-    mountPet($('#pet-stage'),companion,settings.avatar,voice.bubble);
+    mountPet($('#pet-stage'),companion,settings.avatar,narration.bubble);
   }
   $('#pet-stage .pet-scene-heading>span:last-child').textContent=isPreview&&previewCompanion?'预览伙伴':settings.avatarMode==='random'?'随机登场':'我的选择';
-  const bubble=$('#pet-stage .pet-speech text');bubble.textContent=voice.bubble; bubble.setAttribute('font-size',voice.bubble.length>9?'11':'13');
-  $('.pet-narration').textContent=`旁白：${voice.bubble}`;
-  $('#play-narration').setAttribute('aria-label',`播放旁白：${voice.bubble}`);
-  audio.volume=settings.volume;
-  if(changed){stopNarration();activeVoice=settings.voiceId;audio.src=voice.src;void narrate(true);}
+  setPetSpeech($('#pet-stage'),narration.bubble);
+  $('.pet-narration').textContent=`旁白：${narration.bubble}`;$('.pet-narration').title=narration.text;
+  $('#play-narration').setAttribute('aria-label',`播放旁白：${narration.bubble}`);
+  narrator.setVolume(settings.volume);
+  if(changed){stopNarration();activeVoice=voiceKey;void narrate(true);}
   else if(turnedOffAutoplay)stopNarration();
 }
 
@@ -87,7 +87,7 @@ function render(){
     const saved=state.reminders.find(r=>r.id===previewId);
     if(saved) current={...current,...saved,scheduledAt:saved.nextAt||Date.now()};
   }
-  if(!current){audio.pause();window.close();return;}
+  if(!current){stopNarration();window.close();return;}
   const info=appearance(current);
   const type=current.type;
   const companion=resolveCompanionId(settings,isPreview?previewFallback:companionFor(current),isPreview?previewCompanion:null);
@@ -119,7 +119,7 @@ function render(){
 }
 async function act(action){
   if(busy||!current)return;
-  if(isPreview){audio.pause();window.close();return;}
+  if(isPreview){stopNarration();window.close();return;}
   busy=true;
   document.querySelectorAll('.reminder-actions button').forEach(b=>b.disabled=true);
   try{state=await api(action,{id:current.id});render();}

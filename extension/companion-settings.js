@@ -6,7 +6,18 @@ export const VOICES = Object.freeze({
   flo: {name:'轻快女声',character:'Flo · 普通话',text:'叮咚，补水时间到啦。',bubble:'叮咚，补水时间到啦',src:'assets/pets/voice-flo.wav'},
   sinji: {name:'粤语女声',character:'善怡 · 粤语',text:'主人，飲啖水，休息一下啦。',bubble:'飲啖水，休息一下啦',src:'assets/pets/voice-sinji.wav'}
 });
-export const DEFAULT_SETTINGS = Object.freeze({avatarMode:'random',builtinId:'xiao-zhan',avatar:null,voiceId:'tingting',volume:.8,autoplay:true});
+export const DEFAULT_SETTINGS = Object.freeze({avatarMode:'random',builtinId:'xiao-zhan',avatar:null,voiceId:'tingting',volume:.8,autoplay:true,narrationText:''});
+export function normalizeNarrationText(value='') {
+  if(typeof value!=='string')throw new Error('提醒台词须为文字');
+  const result=value.replace(/\s+/g,' ').trim();
+  if(result.length>40)throw new Error('提醒台词最多 40 个字符');
+  return result;
+}
+export function narrationFor(settings,voiceId=settings.voiceId) {
+  const voice=VOICES[voiceId];
+  const custom=normalizeNarrationText(settings.narrationText);
+  return {text:custom||voice.text,bubble:custom||voice.bubble,custom:Boolean(custom),src:custom?null:voice.src};
+}
 export function validSourceUrl(value) {
   try {const u=new URL(value);return u.protocol==='https:'&&u.hostname==='commons.wikimedia.org'&&u.pathname.startsWith('/wiki/File:')&&!u.username&&!u.password;} catch {return false;}
 }
@@ -24,10 +35,10 @@ export function validateSettings(input) {
   if(input.avatar) {
     const a=input.avatar;
     if(!text(a.name,60)||typeof a.dataUrl!=='string'||a.dataUrl.length>1500000||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(a.dataUrl)||!validSourceUrl(a.sourceUrl)) throw new Error('头像无效，请重新选择照片');
-    avatar={name:text(a.name,60),dataUrl:a.dataUrl,sourceUrl:a.sourceUrl,author:text(a.author,300),license:text(a.license,100),title:text(a.title,300)};
+    avatar={name:text(a.name,60),dataUrl:a.dataUrl,sourceUrl:a.sourceUrl,author:text(a.author,300),license:text(a.license,100),title:text(a.title,300),...(a.backgroundRemoved===true?{backgroundRemoved:true}:{})};
   }
   if(input.avatarMode==='custom'&&!avatar) throw new Error('请先选择并裁切一张头像');
-  return {avatarMode:input.avatarMode,builtinId:input.builtinId,avatar,voiceId:input.voiceId,volume:input.volume,autoplay:input.autoplay};
+  return {avatarMode:input.avatarMode,builtinId:input.builtinId,avatar,voiceId:input.voiceId,volume:input.volume,autoplay:input.autoplay,narrationText:normalizeNarrationText(input.narrationText)};
 }
 export function normalizeSettings(input) {
   if(!input)return {...DEFAULT_SETTINGS};

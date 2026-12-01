@@ -1,9 +1,30 @@
 // Character visual composition: CC BY-SA 4.0; see credits.html.
 import {COMPANIONS,isCompanion} from './companions.js';
+export function speechLines(text) {
+  const lines=[];let line='',width=0;
+  for(const character of String(text)){
+    const advance=/^[\x00-\xff]$/.test(character)?.6:1;
+    if(width+advance>10.5&&line){lines.push(line);line='';width=0;}
+    line+=character;width+=advance;
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+export function setPetSpeech(stage,speech) {
+  const group=stage.querySelector('.pet-speech'),label=group.querySelector('text'),rect=group.querySelector('rect'),tail=group.querySelector('path');
+  const lines=speechLines(speech),height=Math.max(39,lines.length*13+12),top=Math.max(8,70-height);
+  rect.setAttribute('y',String(top));rect.setAttribute('height',String(height));
+  tail.setAttribute('d',`m210 ${top+height-1}-10 12 24-11`);
+  label.setAttribute('font-size',lines.length===1&&speech.length<=9?'13':'11');label.replaceChildren();
+  const first=top+(height-(lines.length-1)*13)/2+4;
+  for(const [i,line] of lines.entries()){
+    const span=document.createElementNS('http://www.w3.org/2000/svg','tspan');span.setAttribute('x','268');span.setAttribute('y',String(first+i*13));span.textContent=line;label.append(span);
+  }
+}
 export function mountPet(stage,id,avatar=null,speech='主人，请喝水') {
   if(!isCompanion(id)&&!(id==='custom'&&avatar?.dataUrl)) throw new Error('无效的喝水伙伴');
   // User-controlled text and image data are assigned through DOM APIs below.
-  const companion=id==='custom'?{name:'我的伙伴',portrait:'',width:512,height:512,viewBox:'0 0 512 512',outline:'M256 0C399 0 502 107 502 256S399 512 256 512 10 405 10 256 113 0 256 0Z'}:COMPANIONS[id];
+  const companion=id==='custom'?{name:'我的伙伴',portrait:'',width:512,height:512,viewBox:'0 0 512 512',outline:avatar.backgroundRemoved?'M0 0H512V512H0Z':'M256 0C399 0 502 107 502 256S399 512 256 512 10 405 10 256 113 0 256 0Z'}:COMPANIONS[id];
   stage.dataset.companion=id;
   // All interpolated values come from the bundled, fixed companion registry.
   stage.innerHTML=`<div class="pet-scene-heading"><span><i></i><strong>${companion.name}</strong> · 本轮喝水搭子</span><span>随机登场</span></div>
@@ -42,8 +63,7 @@ export function mountPet(stage,id,avatar=null,speech='主人，请喝水') {
   </g></g>
   <g fill="#fff" class="pet-sparkles"><path d="m304 114 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><circle cx="68" cy="118" r="2.5"/><circle cx="319" cy="157" r="2"/></g>
   </svg>`;
-  stage.querySelector('.pet-speech text').textContent=speech;
-  stage.querySelector('.pet-speech text').setAttribute('font-size',speech.length>9?'11':'13');
+  setPetSpeech(stage,speech);
   if(id==='custom') {
     stage.querySelector('.pet-portrait').setAttribute('href',avatar.dataUrl);
     stage.querySelector('.pet-scene-heading strong').textContent=avatar.name;
