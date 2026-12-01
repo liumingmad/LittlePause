@@ -14,7 +14,8 @@
         <p class="mode-note" id="random-note">每轮随机由肖战或王一博登场，重新打开仍是同一位。</p>
         <section id="avatar-search-panel" hidden aria-label="明星头像搜索">
           <form id="avatar-search-form" class="search-form"><label for="star-name" class="sr-only">明星名字</label><input id="star-name" maxlength="60" placeholder="输入明星名字，例如：刘亦菲" autocomplete="off" required><button type="submit" id="search-avatars">搜索头像 <span aria-hidden="true">↗</span></button></form>
-          <p class="search-hint">从 Wikimedia Commons 搜索公开照片，仅搜索和下载时联网。找不到时可试试英文名。</p>
+          <p class="search-hint">先检测国际图库及图片连接，无法访问时自动改用 360 国内图片搜索。照片选好后保存在本机。</p>
+          <p id="search-source" class="search-source" hidden></p>
           <p id="search-status" class="search-status" role="status" aria-live="polite">输入名字，找一张喜欢的照片。</p>
           <div id="avatar-results" class="avatar-results" aria-label="照片搜索结果"></div>
           <button type="button" id="more-avatars" class="text-button" hidden>再看一批照片 →</button>

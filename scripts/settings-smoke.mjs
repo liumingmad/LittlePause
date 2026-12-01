@@ -15,6 +15,7 @@ const photo=await fs.readFile(path.join(root,'extension/assets/pets/wang-yibo-ph
 let requests=0;
 const samplePage=(id,name)=>({pageid:id,index:id,title:`File:${name}.jpg`,imageinfo:[{mime:'image/jpeg',thumburl:`https://upload.wikimedia.org/wikipedia/commons/${id}.jpg`,descriptionurl:`https://commons.wikimedia.org/wiki/File:${name}.jpg`,extmetadata:{Artist:{value:'<b>Fixture Author</b>'},LicenseShortName:{value:'CC BY 4.0'}}}]});
 async function setupRoutes(){
+  await context.route('https://image.so.com/j?*',route=>route.fulfill({status:503,body:'Unavailable'}));
   await context.route('https://commons.wikimedia.org/w/api.php?*',async route=>{
     requests++;
     const query=new URL(route.request().url()).searchParams.get('gsrsearch');

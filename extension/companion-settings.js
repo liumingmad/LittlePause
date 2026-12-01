@@ -18,11 +18,21 @@ export function narrationFor(settings,voiceId=settings.voiceId) {
   const custom=normalizeNarrationText(settings.narrationText);
   return {text:custom||voice.text,bubble:custom||voice.bubble,custom:Boolean(custom),src:custom?null:voice.src};
 }
-export function validSourceUrl(value) {
-  try {const u=new URL(value);return u.protocol==='https:'&&u.hostname==='commons.wikimedia.org'&&u.pathname.startsWith('/wiki/File:')&&!u.username&&!u.password;} catch {return false;}
+export function validSourceUrl(value,provider='commons') {
+  try {
+    const u=new URL(value);
+    if(u.protocol!=='https:'||u.username||u.password||u.port)return false;
+    if(provider==='commons')return u.hostname==='commons.wikimedia.org'&&u.pathname.startsWith('/wiki/File:');
+    if(provider!=='360')return false;
+    return u.hostname.includes('.')&&!/^\[|^\d+(\.\d+){3}$|(^|\.)(localhost|local|internal|lan)$/.test(u.hostname);
+  } catch {return false;}
 }
 export function validImageUrl(value) {
-  try {const u=new URL(value);return u.protocol==='https:'&&['upload.wikimedia.org','thumb.wikimedia.org'].includes(u.hostname)&&u.pathname.startsWith('/wikipedia/commons/')&&!u.username&&!u.password;} catch {return false;}
+  try {
+    const u=new URL(value);
+    if(u.protocol!=='https:'||u.username||u.password||u.port)return false;
+    return (['upload.wikimedia.org','thumb.wikimedia.org'].includes(u.hostname)&&u.pathname.startsWith('/wikipedia/commons/'))||/^p\d+\.ssl\.qhimgs\d\.com$/.test(u.hostname)||/^p\d+\.ssl\.qhimg\.com$/.test(u.hostname);
+  } catch {return false;}
 }
 function text(value,max) {return typeof value==='string'?value.trim().slice(0,max):'';}
 export function validateSettings(input) {
@@ -34,8 +44,8 @@ export function validateSettings(input) {
   let avatar=null;
   if(input.avatar) {
     const a=input.avatar;
-    if(!text(a.name,60)||typeof a.dataUrl!=='string'||a.dataUrl.length>1500000||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(a.dataUrl)||!validSourceUrl(a.sourceUrl)) throw new Error('头像无效，请重新选择照片');
-    avatar={name:text(a.name,60),dataUrl:a.dataUrl,sourceUrl:a.sourceUrl,author:text(a.author,300),license:text(a.license,100),title:text(a.title,300),...(a.backgroundRemoved===true?{backgroundRemoved:true}:{})};
+    if(!text(a.name,60)||typeof a.dataUrl!=='string'||a.dataUrl.length>1500000||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(a.dataUrl)||!validSourceUrl(a.sourceUrl,a.sourceProvider??'commons')) throw new Error('头像无效，请重新选择照片');
+    avatar={name:text(a.name,60),dataUrl:a.dataUrl,sourceUrl:a.sourceUrl,author:text(a.author,300),license:text(a.license,100),title:text(a.title,300),...(a.sourceProvider==='360'?{sourceProvider:'360'}:{}),...(a.backgroundRemoved===true?{backgroundRemoved:true}:{})};
   }
   if(input.avatarMode==='custom'&&!avatar) throw new Error('请先选择并裁切一张头像');
   return {avatarMode:input.avatarMode,builtinId:input.builtinId,avatar,voiceId:input.voiceId,volume:input.volume,autoplay:input.autoplay,narrationText:normalizeNarrationText(input.narrationText)};

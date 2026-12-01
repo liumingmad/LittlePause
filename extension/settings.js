@@ -1,6 +1,6 @@
 import {COMPANIONS} from './companions.js';
 import {VOICES,normalizeSettings,narrationFor} from './companion-settings.js';
-import {searchAvatars,downloadAvatarImage,cropRect} from './avatar-search.js';
+import {searchAvatars,downloadAvatarImage,cropRect,SEARCH_SOURCES} from './avatar-search.js';
 import {mountPet,setPetSpeech} from './pet-scene.js';
 import {createNarrationPlayer,localChineseVoices,chooseLocalVoice} from './narration-player.js';
 import {removeHeadBackground,closeCutoutWorker} from './head-cutout.js';
@@ -15,6 +15,7 @@ const canvas=$('#crop-canvas'),ctx=canvas.getContext('2d');
 const cropSource=document.createElement('canvas');cropSource.width=cropSource.height=512;
 const sourceCtx=cropSource.getContext('2d');
 let cutoutVersion=0,cutoutReadyVersion=-1,cutoutTimer=null,cutoutBusy=false,cutoutNeedsRun=false;
+let lastProvider='auto';
 
 function markDirty() {
   if(!loading)$('#save-status').textContent=JSON.stringify(draft)===lastSaved?'设置已保存':'有未保存的修改';
@@ -28,6 +29,7 @@ function showSelectedAvatar() {
   $('#selected-avatar-name').textContent=`已选：${avatar.name}`;
   $('#selected-avatar-credit').textContent=`${avatar.author} · ${avatar.license}`;
   $('#selected-avatar-source').href=avatar.sourceUrl;
+  $('#selected-avatar-source').textContent=avatar.sourceProvider==='360'?'查看图片来源 ↗':'查看原图与许可 ↗';
   $('#remove-saved-background').hidden=avatar.backgroundRemoved===true;
 }
 function renderPreview(avatarOverride=null) {
@@ -101,7 +103,7 @@ function renderPhotos(photos) {
   const grid=$('#avatar-results');grid.replaceChildren();
   for(const photo of photos) {
     const b=button('','photo-choice',()=>selectPhoto(photo,b));b.setAttribute('aria-label',`选择照片：${photo.title}`);b.setAttribute('aria-pressed','false');
-    const img=el('img');img.src=photo.imageUrl;img.alt=photo.title;img.loading='lazy';img.referrerPolicy='no-referrer';
+    const img=el('img');img.crossOrigin='anonymous';img.src=photo.imageUrl;img.alt=photo.title;img.loading='lazy';img.referrerPolicy='no-referrer';
     img.addEventListener('error',()=>{b.classList.add('is-unavailable');});
     b.append(img,el('span','',photo.title));grid.append(b);
   }
@@ -111,12 +113,18 @@ async function runSearch(offset=0) {
   searchController?.abort();searchController=new AbortController();
   const query=offset?lastQuery:$('#star-name').value.trim();
   $('#search-avatars').disabled=true;$('#more-avatars').hidden=true;showStatus('正在寻找合适的照片…');
+  $('#search-source').hidden=true;
   imageVersion++;imageController?.abort();cancelCutout();selectedPhoto=null;$('#crop-panel').hidden=true;
   if(!offset){$('#avatar-results').replaceChildren();lastQuery=query;}
   try {
-    const result=await searchAvatars(query,{signal:searchController.signal,offset});
+    const result=await searchAvatars(query,{signal:searchController.signal,offset,provider:offset?lastProvider:'auto',onProgress:event=>{
+      if(version!==searchVersion)return;
+      showStatus(event.stage==='checking'?'正在检测国际图库连接并搜索…':event.stage==='checking-images'?'正在检查图片能否下载…':event.fallback?'国际图库暂时无法连接，正在切换国内图片搜索…':'正在从国内来源寻找照片…');
+    }});
     if(version!==searchVersion)return;
-    renderPhotos(result.photos);nextOffset=result.nextOffset;
+    renderPhotos(result.photos);nextOffset=result.nextOffset;lastProvider=result.provider;
+    $('#search-source').hidden=false;$('#search-source').dataset.provider=result.provider;
+    $('#search-source').textContent=`来源：${SEARCH_SOURCES[result.provider]}${result.fallback?' · 已自动切换国内来源':''}`;
     $('#more-avatars').hidden=nextOffset===null;
     showStatus(result.photos.length?`找到 ${result.photos.length} 张候选照片，选择后可调整头像范围。`:'这次没有找到可用照片，试试英文名、其他写法，或查看下一批。');
   }catch(e){if(version===searchVersion){showStatus(e.name==='AbortError'||e.name==='TimeoutError'?'搜索超时，请检查网络后重试':e.message==='Failed to fetch'?'暂时连不上图片服务，请检查网络或稍后重试':e.message,true);}}
@@ -137,13 +145,13 @@ async function selectPhoto(photo,element) {
     bitmap?.close();bitmap=nextBitmap;selectedPhoto={...photo,name};
     $('#crop-zoom').value='1';$('#crop-x').value='50';$('#crop-y').value='35';
     $('#crop-panel').hidden=false;
-    const credit=$('#crop-credit');credit.replaceChildren(document.createTextNode(`${photo.author} · ${photo.license} · `));const link=el('a','','原图与许可 ↗');link.href=photo.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';credit.append(link);
+    const credit=$('#crop-credit');credit.replaceChildren(document.createTextNode(`${photo.author} · ${photo.license} · `));const link=el('a','',photo.sourceProvider==='360'?'图片来源 ↗':'原图与许可 ↗');link.href=photo.sourceUrl;link.target='_blank';link.rel='noopener noreferrer';credit.append(link);
     drawCrop();showStatus('调整头像范围，再点击「使用这张头像」。');$('#crop-panel').scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch(e){if(version===imageVersion){selectedPhoto=null;showStatus(e.name==='TimeoutError'?'照片下载超时，请换一张或重试':'照片加载失败，请换一张或检查网络',true);}}
 }
 function croppedAvatar() {
   if(cutoutReadyVersion!==cutoutVersion)throw new Error('请等待头像抠图完成');
-  return {name:selectedPhoto.name,title:selectedPhoto.title,author:selectedPhoto.author,license:selectedPhoto.license,sourceUrl:selectedPhoto.sourceUrl,dataUrl:canvas.toDataURL('image/png'),backgroundRemoved:true};
+  return {name:selectedPhoto.name,title:selectedPhoto.title,author:selectedPhoto.author,license:selectedPhoto.license,sourceUrl:selectedPhoto.sourceUrl,...(selectedPhoto.sourceProvider==='360'?{sourceProvider:'360'}:{}),dataUrl:canvas.toDataURL('image/png'),backgroundRemoved:true};
 }
 function drawCrop() {
   if(!bitmap||!selectedPhoto)return;
