@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>片刻 · 喝水伙伴设置</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pet.css"><link rel="stylesheet" href="settings.css"><script type="module" src="settings.js"></script></head>
+<body class="settings-page">
+<div class="settings-shell">
+  <header class="settings-topbar"><a class="settings-brand" href="popup.html"><span class="settings-logo">片</span><span>片刻 <small>LITTLE PAUSE</small></span></a><span class="settings-local">属于你的小小日常</span></header>
+  <div class="settings-intro"><p class="eyebrow">MAKE IT YOUR MOMENT</p><h1>喜欢的面孔，<em>熟悉的陪伴。</em></h1><p>选一位喝水伙伴，再挑一种你喜欢的声音。</p></div>
+  <div class="settings-layout">
+    <main class="settings-main">
+      <section class="settings-card" aria-labelledby="avatar-heading">
+        <div class="section-title"><span class="section-number">01</span><div><h2 id="avatar-heading">谁来提醒你喝水</h2><p>头像会替换动画中的头部，倒水与递杯动作保持不变。</p></div></div>
+        <div class="avatar-modes" role="group" aria-label="伙伴方式"><button type="button" data-mode="random" aria-pressed="true">随机伙伴</button><button type="button" data-mode="builtin" aria-pressed="false">固定伙伴</button><button type="button" data-mode="custom" aria-pressed="false">搜索明星头像</button></div>
+        <div class="builtin-choices" id="builtin-choices" hidden></div>
+        <p class="mode-note" id="random-note">每轮随机由肖战或王一博登场，重新打开仍是同一位。</p>
+        <section id="avatar-search-panel" hidden aria-label="明星头像搜索">
+          <form id="avatar-search-form" class="search-form"><label for="star-name" class="sr-only">明星名字</label><input id="star-name" maxlength="60" placeholder="输入明星名字，例如：刘亦菲" autocomplete="off" required><button type="submit" id="search-avatars">搜索头像 <span aria-hidden="true">↗</span></button></form>
+          <p class="search-hint">从 Wikimedia Commons 搜索公开照片，仅搜索和下载时联网。找不到时可试试英文名。</p>
+          <p id="search-status" class="search-status" role="status" aria-live="polite">输入名字，找一张喜欢的照片。</p>
+          <div id="avatar-results" class="avatar-results" aria-label="照片搜索结果"></div>
+          <button type="button" id="more-avatars" class="text-button" hidden>再看一批照片 →</button>
+          <section id="crop-panel" class="crop-panel" hidden aria-labelledby="crop-heading">
+            <div class="crop-heading"><h3 id="crop-heading">把脸放进圆框里</h3><p>放大并调整位置，头像与右侧动画同步预览。</p></div>
+            <div class="crop-layout"><div class="crop-view"><canvas id="crop-canvas" width="512" height="512" aria-label="头像裁切预览"></canvas></div><div class="crop-controls"><label for="crop-zoom">放大 <output id="zoom-value">1.0×</output></label><input id="crop-zoom" type="range" min="1" max="4" step="0.05" value="1"><label for="crop-x">左右位置</label><input id="crop-x" type="range" min="0" max="100" step="1" value="50"><label for="crop-y">上下位置</label><input id="crop-y" type="range" min="0" max="100" step="1" value="35"><button type="button" class="secondary-button" id="use-avatar">使用这张头像</button></div></div>
+            <p class="photo-attribution" id="crop-credit"></p>
+          </section>
+          <div id="selected-avatar" class="selected-avatar" hidden><img id="selected-avatar-image" alt="已选头像"><div><strong id="selected-avatar-name"></strong><p id="selected-avatar-credit"></p><a id="selected-avatar-source" target="_blank" rel="noopener noreferrer">查看原图与许可 ↗</a></div></div>
+        </section>
+      </section>
+      <section class="settings-card" aria-labelledby="voice-heading">
+        <div class="section-title"><span class="section-number">02</span><div><h2 id="voice-heading">用喜欢的声音，说一句关心</h2><p>四种离线语音，可随时试听。</p></div></div>
+        <div id="voice-options" class="voice-options" role="group" aria-label="提醒语音"></div>
+        <div class="audio-settings"><div class="volume-setting"><label for="voice-volume">播放音量 <output id="volume-value">80%</output></label><input id="voice-volume" type="range" min="0" max="100" step="5" value="80"></div><label class="autoplay-setting"><input type="checkbox" id="voice-autoplay" checked><span><strong>提醒时自动播放</strong><small>关闭后仍可手动播放旁白</small></span></label></div>
+        <p class="voice-footnote">均为普通合成语音，与头像人物的真实声音无关。浏览器阻止自动播放时，可在提醒窗口点击播放。</p>
+      </section>
+    </main>
+    <aside class="settings-preview" aria-label="伙伴预览"><div class="preview-heading"><span>YOUR LITTLE COMPANION</span><span class="preview-dot"></span></div><h2>下一杯水，<br>有人记得。</h2><div id="settings-pet-stage" class="pet-stage"></div><div class="preview-voice"><span id="preview-voice-name">温柔女声</span><button type="button" id="preview-voice">试听声音 <span aria-hidden="true">▷</span></button></div><p class="preview-note">动画与试听不会增加饮水量</p><div class="preview-bottom"><span>一点关心，刚刚好。</span><span aria-hidden="true">✳</span></div></aside>
+  </div>
+  <footer class="settings-savebar"><div><strong id="save-status" role="status">设置保存在这台电脑上</strong><p>保存后应用于所有喝水提醒，不改变已有提醒计划。</p></div><div class="save-actions"><button type="button" class="secondary-button" id="save-preview">保存并预览</button><button type="button" class="primary-button" id="save-settings">保存设置 <span aria-hidden="true">✓</span></button></div></footer>
+</div><audio id="voice-preview-audio" preload="none"></audio><div id="toast" class="toast" role="status" hidden></div>
+</body></html>

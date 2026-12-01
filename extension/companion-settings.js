@@ -1,0 +1,42 @@
+import {isCompanion} from './companions.js';
+
+export const VOICES = Object.freeze({
+  tingting: {name:'温柔女声',character:'婷婷 · 普通话',text:'主人，请喝水。',bubble:'主人，请喝水',src:'assets/pets/please-drink.wav'},
+  eddy: {name:'清朗男声',character:'Eddy · 普通话',text:'忙了一会儿，喝杯水吧。',bubble:'忙了一会儿，喝杯水吧',src:'assets/pets/voice-eddy.wav'},
+  flo: {name:'轻快女声',character:'Flo · 普通话',text:'叮咚，补水时间到啦。',bubble:'叮咚，补水时间到啦',src:'assets/pets/voice-flo.wav'},
+  sinji: {name:'粤语女声',character:'善怡 · 粤语',text:'主人，飲啖水，休息一下啦。',bubble:'飲啖水，休息一下啦',src:'assets/pets/voice-sinji.wav'}
+});
+export const DEFAULT_SETTINGS = Object.freeze({avatarMode:'random',builtinId:'xiao-zhan',avatar:null,voiceId:'tingting',volume:.8,autoplay:true});
+export function validSourceUrl(value) {
+  try {const u=new URL(value);return u.protocol==='https:'&&u.hostname==='commons.wikimedia.org'&&u.pathname.startsWith('/wiki/File:')&&!u.username&&!u.password;} catch {return false;}
+}
+export function validImageUrl(value) {
+  try {const u=new URL(value);return u.protocol==='https:'&&['upload.wikimedia.org','thumb.wikimedia.org'].includes(u.hostname)&&u.pathname.startsWith('/wikipedia/commons/')&&!u.username&&!u.password;} catch {return false;}
+}
+function text(value,max) {return typeof value==='string'?value.trim().slice(0,max):'';}
+export function validateSettings(input) {
+  if(!input||!['random','builtin','custom'].includes(input.avatarMode)) throw new Error('请选择伙伴方式');
+  if(!isCompanion(input.builtinId)) throw new Error('请选择有效的内置伙伴');
+  if(!Object.hasOwn(VOICES,input.voiceId||'')) throw new Error('请选择有效的提醒语音');
+  if(typeof input.volume!=='number'||!Number.isFinite(input.volume)||input.volume<0||input.volume>1) throw new Error('音量须在 0–100% 之间');
+  if(typeof input.autoplay!=='boolean') throw new Error('请选择自动播放设置');
+  let avatar=null;
+  if(input.avatar) {
+    const a=input.avatar;
+    if(!text(a.name,60)||typeof a.dataUrl!=='string'||a.dataUrl.length>1500000||!/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/.test(a.dataUrl)||!validSourceUrl(a.sourceUrl)) throw new Error('头像无效，请重新选择照片');
+    avatar={name:text(a.name,60),dataUrl:a.dataUrl,sourceUrl:a.sourceUrl,author:text(a.author,300),license:text(a.license,100),title:text(a.title,300)};
+  }
+  if(input.avatarMode==='custom'&&!avatar) throw new Error('请先选择并裁切一张头像');
+  return {avatarMode:input.avatarMode,builtinId:input.builtinId,avatar,voiceId:input.voiceId,volume:input.volume,autoplay:input.autoplay};
+}
+export function normalizeSettings(input) {
+  if(!input)return {...DEFAULT_SETTINGS};
+  try {return validateSettings({...DEFAULT_SETTINGS,...input});} catch {return {...DEFAULT_SETTINGS};}
+}
+export function resolveCompanionId(settings, fallback, previewOverride=null) {
+  if(previewOverride==='custom'&&settings.avatar)return 'custom';
+  if(isCompanion(previewOverride))return previewOverride;
+  if(settings.avatarMode==='custom'&&settings.avatar)return 'custom';
+  if(settings.avatarMode==='builtin')return settings.builtinId;
+  return fallback;
+}

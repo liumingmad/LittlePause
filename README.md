@@ -11,7 +11,21 @@
 5. 点击 Chrome 工具栏的拼图图标，将「片刻 · 日常提醒」固定到工具栏。
 6. 点击插件图标，点击任意提醒右侧的「预览」，即可查看弹窗效果。
 
-若使用 `dist/片刻提醒-Chrome-v1.2.0.zip`：先解压，再加载其中的 **pianke-reminder** 文件夹。不要直接选择 ZIP 文件；本包用于本地「加载已解压的扩展程序」，未发布到 Chrome 应用商店。
+若使用 `dist/片刻提醒-Chrome-v1.3.0.zip`：先解压，再加载其中的 **pianke-reminder** 文件夹。不要直接选择 ZIP 文件；本包用于本地「加载已解压的扩展程序」，未发布到 Chrome 应用商店。
+
+## v1.3 自选头像与提醒语音
+
+点击首页右上角「伙伴设置」，或喝水提醒底部的同名入口：
+
+1. 选择随机伙伴、固定肖战 / 王一博，或「搜索明星头像」。
+2. 输入明星名字，从 Wikimedia Commons 的公开照片中选择一张。未找到时可尝试英文名；并非每位明星都有可用照片。
+3. 放大并调整左右、上下位置，将脸放进圆框；点击「使用这张头像」。选好的头像会替换动画头部，倒水与递杯动作保留。
+4. 选择温柔女声、清朗男声、轻快女声或粤语女声，可先试听，再调整音量和自动播放设置。
+5. 点击「保存设置」或「保存并预览」，对所有喝水提醒生效。
+
+搜索和下载照片需要联网，搜索词发送给 Wikimedia Commons，照片从 Wikimedia 图片服务器下载。选好的裁切头像、作者及许可信息缓存在本地，之后断网也能显示。图片服务支持跨域请求，因此仍只申请 `storage` 和 `alarms`，不申请网站读取权限。
+
+四种语音均随扩展打包，离线可用，属于普通合成语音，与头像人物真实声音无关。关闭自动播放后可在提醒窗口手动播放。设置、动画和试听均不会增加饮水量；原有提醒计划和记录保留。
 
 ## v1.2 界面焕新
 
@@ -63,7 +77,7 @@
 - Chrome 120 或以上；提醒按电脑当前本地时区计算。工作日指周一至周五，不包含法定节假日调休判断。
 - 需保持 Chrome 运行。完全退出 Chrome 或关闭电脑时不能弹窗；电脑休眠期间不会唤醒设备，恢复后可能延迟提醒。Chrome 的闹钟不是秒级精密计时器。[Chrome alarms 官方说明](https://developer.chrome.com/docs/extensions/reference/api/alarms)
 - 弹窗是扩展自有的浏览器独立窗口，保留操作系统窗口边框，不依赖网页注入或系统通知授权。
-- 仅申请 `storage` 和 `alarms`，所有数据保存在当前 Chrome 配置的本地存储中。无账号、服务器、远程脚本、网页读取权限或数据上传；卸载扩展会删除本地数据。
+- 仅申请 `storage` 和 `alarms`。提醒、饮水记录、伙伴配置和已选头像保存在当前 Chrome 配置的本地存储中。无需账号或自建服务器，无远程脚本和网页读取权限；只有用户主动搜索或选择照片时连接 Wikimedia，不上传提醒、记录或头像。卸载扩展会删除本地数据。
 - 最多 100 个提醒；待处理队列最多保留最近 100 条。未读过多时建议及时处理或暂停不需要的提醒。
 
 ## 开发与验证
@@ -80,9 +94,12 @@ python3 scripts/package.py
 ```sh
 node scripts/browser-smoke.mjs
 node scripts/pet-smoke.mjs
+node scripts/settings-smoke.mjs
 ```
 
 `scripts/pet-smoke.mjs` 额外验证两个人物头像、倒水与递杯阶段、离线音频、预览不加水、动画结束不加水、真实随机提醒、两个窗口并发确认仅加一次，以及减少动态效果。`scripts/record-pets.mjs` 可录制本地动画演示。
+
+`scripts/settings-smoke.mjs` 使用受控图片 API 响应验证设置入口、四种真实离线音频、固定伙伴、搜索空结果与错误重试、照片裁切、来源署名、配置实时生效、窄窗口、浏览器重启与断网使用，并验证配置不会改变饮水计数。实际联网搜索另行通过真实 Commons 服务验证。
 
 测试中的提醒时间被缩短，仅测试浏览器的临时数据会受影响，安装包不含测试数据。
 
@@ -94,6 +111,8 @@ node scripts/pet-smoke.mjs
 - `extension/popup.html / popup.js`：列表和编辑面板。
 - `extension/reminder.html / reminder.js`：主题提醒窗口。
 - `extension/companions.js / pet-scene.js / pet.css`：角色、照片头部蒙版及动作。
+- `extension/settings.html / settings.js / settings.css`：伙伴与语音配置界面、试听和裁切。
+- `extension/companion-settings.js / avatar-search.js`：配置校验、离线语音列表和公开照片搜索。
 - `extension/credits.html`：照片作者、来源及许可。
 - `extension/assets/`：离线插画、图标、真人原始照片及中文旁白录音。
 - `artifacts/`：实际浏览器截图。

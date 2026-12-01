@@ -2,36 +2,44 @@ import {TYPES,appearance,dayKey} from './core.js';
 import {icon,api,toast} from './ui.js';
 import {COMPANIONS,isCompanion,pickCompanion,companionFor} from './companions.js';
 import {mountPet} from './pet-scene.js';
+import {VOICES,normalizeSettings,resolveCompanionId} from './companion-settings.js';
 
 const $=selector=>document.querySelector(selector);
 const query=new URLSearchParams(location.search);
 const preview=query.get('preview');
 const isPreview=Object.hasOwn(TYPES,preview||'');
 const previewId=query.get('reminder');
-let previewCompanion=isPreview && isCompanion(query.get('companion'))?query.get('companion'):pickCompanion();
-let state,current,busy=false,activeSceneKey=null;
+let previewCompanion=isPreview && isCompanion(query.get('companion'))?query.get('companion'):null;
+const previewFallback=pickCompanion();
+let state,current,busy=false,activeSceneKey=null,activeVoice=null,activeAutoplay=null,narrationAttempt=0;
+let settings=normalizeSettings();
 const audio=$('#pet-audio');
 const tags={water:'HYDRATE & FEEL GOOD',meal:'SLOW DOWN & ENJOY',stretch:'MOVE A LITTLE, FEEL BETTER',work:'A GOOD DAY, WELL SPENT',custom:'MAKE TIME FOR YOURSELF'};
 $('#close-reminder').innerHTML=icon('close',20);
 
 async function narrate(automatic=false) {
   if(!current || current.type!=='water') return;
+  if(automatic&&!settings.autoplay)return;
+  const attempt=++narrationAttempt;
   audio.currentTime=0;
+  audio.volume=settings.volume;
   try {
     await audio.play();
-    $('#play-narration').textContent='♪ 正在播放';
+    if(attempt===narrationAttempt)$('#play-narration').textContent='♪ 正在播放';
   } catch {
     // Browsers may require a click before playing sound. The same local recording
     // remains available via the visible narration button, without remote TTS.
-    $('#play-narration').textContent='▷ 播放旁白';
-    if(!automatic) toast('请点击旁白按钮重试播放');
+    if(attempt===narrationAttempt){$('#play-narration').textContent='▷ 播放旁白';if(!automatic) toast('请点击旁白按钮重试播放');}
   }
 }
+function stopNarration(){narrationAttempt++;audio.pause();audio.currentTime=0;$('#play-narration').textContent='▷ 播放旁白';}
 audio.addEventListener('ended',()=>{$('#play-narration').textContent='▷ 再听一次';});
 $('#play-narration').addEventListener('click',()=>narrate());
 $('#switch-pet').addEventListener('click',()=>{
   if(!isPreview) return;
-  previewCompanion=previewCompanion==='xiao-zhan'?'wang-yibo':'xiao-zhan';
+  const choices=settings.avatar?['custom','xiao-zhan','wang-yibo']:Object.keys(COMPANIONS);
+  const shown=resolveCompanionId(settings,previewFallback,previewCompanion);
+  previewCompanion=choices[(choices.indexOf(shown)+1)%choices.length];
   render();
 });
 
@@ -42,20 +50,35 @@ function renderPet(type,companion) {
   $('#pet-stage').hidden=!water;
   $('#pet-toolbar').hidden=!water;
   $('#pet-credits').hidden=!water;
+  $('#pet-settings').hidden=!water;
+  $('#avatar-source').hidden=!water||companion!=='custom';
+  if(water&&companion==='custom'){
+    $('#avatar-source').href=settings.avatar.sourceUrl;
+    $('#avatar-source').title=`${settings.avatar.author} · ${settings.avatar.license}`;
+  }
   $('#confirmation-note').hidden=!water;
   $('#switch-pet').hidden=!isPreview;
   if(!water) {
     activeSceneKey=null;
-    audio.pause();
+    stopNarration();activeVoice=null;
     return;
   }
-  const key=`${current.id}:${companion}`;
+  const voice=VOICES[settings.voiceId];
+  const key=`${current.id}:${companion}:${companion==='custom'?settings.avatar.dataUrl:''}`;
+  const changed=activeSceneKey!==key||activeVoice!==settings.voiceId;
+  const turnedOffAutoplay=activeAutoplay===true&&!settings.autoplay;
+  activeAutoplay=settings.autoplay;
   if(activeSceneKey!==key) {
     activeSceneKey=key;
-    mountPet($('#pet-stage'),companion);
-    audio.pause();
-    void narrate(true);
+    mountPet($('#pet-stage'),companion,settings.avatar,voice.bubble);
   }
+  $('#pet-stage .pet-scene-heading>span:last-child').textContent=isPreview&&previewCompanion?'预览伙伴':settings.avatarMode==='random'?'随机登场':'我的选择';
+  const bubble=$('#pet-stage .pet-speech text');bubble.textContent=voice.bubble; bubble.setAttribute('font-size',voice.bubble.length>9?'11':'13');
+  $('.pet-narration').textContent=`旁白：${voice.bubble}`;
+  $('#play-narration').setAttribute('aria-label',`播放旁白：${voice.bubble}`);
+  audio.volume=settings.volume;
+  if(changed){stopNarration();activeVoice=settings.voiceId;audio.src=voice.src;void narrate(true);}
+  else if(turnedOffAutoplay)stopNarration();
 }
 
 function render(){
@@ -67,10 +90,10 @@ function render(){
   if(!current){audio.pause();window.close();return;}
   const info=appearance(current);
   const type=current.type;
-  const companion=isPreview?previewCompanion:companionFor(current);
+  const companion=resolveCompanionId(settings,isPreview?previewFallback:companionFor(current),isPreview?previewCompanion:null);
   document.body.className=`reminder-page theme-${type}`;
   $('#reminder-title').textContent=type==='water'?'叮咚，补水时刻到':info.title;
-  const petMessage=`${COMPANIONS[companion].name}把水杯递到你面前，由你手动确认加水。`;
+  const petMessage=`${companion==='custom'?settings.avatar.name:COMPANIONS[companion].name}把水杯递到你面前，由你手动确认加水。`;
   $('#reminder-message').textContent=type==='water'&&(!current.message||current.message===TYPES.water.message)?petMessage:info.message;
   $('#scene-art').src=`assets/${info.art}.svg`;
   $('#scene-art').alt=`${TYPES[type].label}主题插画`;
@@ -107,8 +130,11 @@ $('#complete').addEventListener('click',()=>act('complete'));
 $('#snooze').addEventListener('click',()=>act('snooze'));
 $('#close-reminder').addEventListener('click',()=>act('dismiss'));
 chrome.storage.onChanged.addListener((changes,area)=>{
-  if(area==='local'&&changes.state?.newValue){state=changes.state.newValue;render();}
+  if(area!=='local')return;
+  if(changes.companionSettings)settings=normalizeSettings(changes.companionSettings.newValue);
+  if(changes.state?.newValue)state=changes.state.newValue;
+  if(state&&(changes.state||changes.companionSettings))render();
 });
-window.addEventListener('pagehide',()=>audio.pause());
-try{state=await api('get');render();}
+window.addEventListener('pagehide',stopNarration);
+try{[state,settings]=await Promise.all([api('get'),api('getCompanionSettings')]);render();}
 catch(e){$('#reminder-message').textContent=e.message;toast(e.message);}

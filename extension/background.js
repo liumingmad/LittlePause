@@ -1,5 +1,6 @@
 import { defaults, validateReminder, nextTime, dayKey } from './core.js';
 import {pickCompanion,isCompanion} from './companions.js';
+import {normalizeSettings,validateSettings} from './companion-settings.js';
 const PREFIX='pianke:';
 // All read/modify/write operations are serialized, including concurrent alarms and UI actions.
 let tail=Promise.resolve();
@@ -63,6 +64,15 @@ async function reconcile() {
   return state;
 }
 async function handle(message) {
+  if(message.action==='getCompanionSettings') {
+    const {companionSettings}=await chrome.storage.local.get('companionSettings');
+    return normalizeSettings(companionSettings);
+  }
+  if(message.action==='saveCompanionSettings') {
+    const companionSettings=validateSettings(message.settings);
+    await chrome.storage.local.set({companionSettings});
+    return companionSettings;
+  }
   if(message.action==='get') return read();
   if(message.action==='openPending') {await showWindow();return read();}
   if(message.action==='preview') {

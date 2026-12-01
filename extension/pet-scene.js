@@ -1,8 +1,9 @@
 // Character visual composition: CC BY-SA 4.0; see credits.html.
 import {COMPANIONS,isCompanion} from './companions.js';
-export function mountPet(stage,id) {
-  if(!isCompanion(id)) throw new Error('无效的喝水伙伴');
-  const companion=COMPANIONS[id];
+export function mountPet(stage,id,avatar=null,speech='主人，请喝水') {
+  if(!isCompanion(id)&&!(id==='custom'&&avatar?.dataUrl)) throw new Error('无效的喝水伙伴');
+  // User-controlled text and image data are assigned through DOM APIs below.
+  const companion=id==='custom'?{name:'我的伙伴',portrait:'',width:512,height:512,viewBox:'0 0 512 512',outline:'M256 0C399 0 502 107 502 256S399 512 256 512 10 405 10 256 113 0 256 0Z'}:COMPANIONS[id];
   stage.dataset.companion=id;
   // All interpolated values come from the bundled, fixed companion registry.
   stage.innerHTML=`<div class="pet-scene-heading"><span><i></i><strong>${companion.name}</strong> · 本轮喝水搭子</span><span>随机登场</span></div>
@@ -41,4 +42,11 @@ export function mountPet(stage,id) {
   </g></g>
   <g fill="#fff" class="pet-sparkles"><path d="m304 114 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><circle cx="68" cy="118" r="2.5"/><circle cx="319" cy="157" r="2"/></g>
   </svg>`;
+  stage.querySelector('.pet-speech text').textContent=speech;
+  stage.querySelector('.pet-speech text').setAttribute('font-size',speech.length>9?'11':'13');
+  if(id==='custom') {
+    stage.querySelector('.pet-portrait').setAttribute('href',avatar.dataUrl);
+    stage.querySelector('.pet-scene-heading strong').textContent=avatar.name;
+    stage.querySelector('.pet-animation').setAttribute('aria-label',`${avatar.name}，自选照片头像与卡通身体，正在倒水并递来水杯`);
+  }
 }

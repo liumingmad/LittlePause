@@ -42,6 +42,7 @@ function openEditor(r){editingId=r?.id||null;$('#reminder-form').reset();$('#for
 $('#mode').addEventListener('change',updateFields);
 $('#cancel-editor').addEventListener('click',()=>$('#editor').close());
 $('#add-reminder').addEventListener('click',()=>openEditor());
+$('#open-settings').addEventListener('click',()=>chrome.tabs.create({url:chrome.runtime.getURL('settings.html')}));
 $('#add-water').addEventListener('click',()=>run('water',{},'已记录一杯水，慢慢喝。'));
 $('#pending').addEventListener('click',()=>run('openPending'));
 $('#cancel-delete').addEventListener('click',()=>$('#delete-dialog').close());

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {isCompanion} from '../extension/companions.js';
+import {DEFAULT_SETTINGS} from '../extension/companion-settings.js';
 const event=()=>{const listeners=[];return {addListener:fn=>listeners.push(fn),emit:(...args)=>listeners.map(fn=>fn(...args)),listeners};};
 const local={},session={},alarms=new Map(),windows=new Map();let windowSequence=1;
 const area=store=>({get:async key=>structuredClone(typeof key==='string'?{[key]:store[key]}:store),set:async values=>{Object.assign(store,structuredClone(values));},remove:async key=>{delete store[key];}});
@@ -21,4 +22,15 @@ test('worker storage, alarms and reminder lifecycle',async t=>{
   await t.test('restart skips stale reminders older than 24 hours',async()=>{local.state.reminders[0].nextAt=Date.now()-2*86400000;chrome.runtime.onStartup.emit();const s=await state();assert.equal(s.pending.length,0);assert.ok(s.reminders[0].nextAt>Date.now());});
   await t.test('upgrade gives an existing water occurrence a persisted companion',async()=>{local.state.pending=[{id:'legacy-water',reminderId:'water',type:'water',title:'旧版提醒',message:'',scheduledAt:Date.now(),createdAt:Date.now()}];chrome.runtime.onInstalled.emit();let s=await state();assert.ok(isCompanion(s.pending[0].companion));const chosen=s.pending[0].companion;chrome.runtime.onStartup.emit();assert.equal((await state()).pending[0].companion,chosen);await send({action:'dismiss',id:'legacy-water'});assert.equal((await state()).water.ml,250);});
   await t.test('daily water count resets at local midnight',async()=>{local.state.water={date:'2000-01-01',ml:1500};await send({action:'water'});assert.equal((await state()).water.ml,250);});
+  await t.test('companion preferences migrate independently and save without altering reminders, hydration, alarms or history',async()=>{
+    const before=structuredClone(await state()),scheduled=[...alarms];
+    assert.deepEqual((await send({action:'getCompanionSettings'})).state,DEFAULT_SETTINGS);
+    const settings={...DEFAULT_SETTINGS,avatarMode:'builtin',builtinId:'wang-yibo',voiceId:'flo',volume:.45,autoplay:false};
+    assert.equal((await send({action:'saveCompanionSettings',settings})).ok,true);
+    assert.deepEqual(await state(),before);assert.deepEqual([...alarms],scheduled);
+    assert.equal((await send({action:'saveCompanionSettings',settings:{...settings,volume:2}})).ok,false);
+    assert.deepEqual((await send({action:'getCompanionSettings'})).state,settings);
+    chrome.runtime.onStartup.emit();
+    assert.deepEqual((await send({action:'getCompanionSettings'})).state,settings);
+  });
 });
