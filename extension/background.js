@@ -1,6 +1,7 @@
 import { defaults, validateReminder, nextTime, dayKey } from './core.js';
 import {pickCompanion,isCompanion} from './companions.js';
 import {normalizeSettings,validateSettings} from './companion-settings.js';
+import {mergeAvatarLibrary} from './avatar-library.js';
 const PREFIX='pianke:';
 // All read/modify/write operations are serialized, including concurrent alarms and UI actions.
 let tail=Promise.resolve();
@@ -64,13 +65,21 @@ async function reconcile() {
   return state;
 }
 async function handle(message) {
+  if(message.action==='getAvatarLibrary') {
+    const {avatarLibrary,companionSettings}=await chrome.storage.local.get(['avatarLibrary','companionSettings']);
+    return mergeAvatarLibrary(avatarLibrary,[normalizeSettings(companionSettings).avatar]);
+  }
   if(message.action==='getCompanionSettings') {
     const {companionSettings}=await chrome.storage.local.get('companionSettings');
     return normalizeSettings(companionSettings);
   }
   if(message.action==='saveCompanionSettings') {
     const companionSettings=validateSettings(message.settings);
-    await chrome.storage.local.set({companionSettings});
+    const old=await chrome.storage.local.get(['avatarLibrary','companionSettings']);
+    const avatarLibrary=await mergeAvatarLibrary(old.avatarLibrary,[normalizeSettings(old.companionSettings).avatar,companionSettings.avatar]);
+    // One atomic write: a quota failure must not change the active avatar or discard saved heads.
+    try{await chrome.storage.local.set({companionSettings,avatarLibrary});}
+    catch(error){if(/quota/i.test(error.message))throw new Error('本机头像存储空间不足，请使用尺寸更小的图片后重试');throw error;}
     return companionSettings;
   }
   if(message.action==='get') return read();

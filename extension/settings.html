@@ -9,23 +9,27 @@
     <main class="settings-main">
       <section class="settings-card" aria-labelledby="avatar-heading">
         <div class="section-title"><span class="section-number">01</span><div><h2 id="avatar-heading">谁来提醒你喝水</h2><p>头像会替换动画中的头部，倒水与递杯动作保持不变。</p></div></div>
-        <div class="avatar-modes" role="group" aria-label="伙伴方式"><button type="button" data-mode="random" aria-pressed="true">随机伙伴</button><button type="button" data-mode="builtin" aria-pressed="false">固定伙伴</button><button type="button" data-mode="custom" aria-pressed="false">搜索明星头像</button></div>
-        <div class="builtin-choices" id="builtin-choices" hidden></div>
+        <div class="avatar-modes" role="group" aria-label="伙伴方式"><button type="button" data-mode="random" aria-pressed="true">随机伙伴</button><button type="button" data-mode="builtin" aria-pressed="false">固定伙伴</button><button type="button" data-mode="custom" aria-pressed="false">搜索明星头像</button><button type="button" data-mode="upload" aria-pressed="false">上传头像</button></div>
+        <section id="fixed-panel" hidden aria-label="固定伙伴"><div class="fixed-heading"><h3>我的固定伙伴</h3><span id="saved-avatar-count"></span></div><p class="search-hint">搜索或上传的头像，保存后都会收在这里。选择一位，再保存设置即可切换。</p><div class="builtin-choices" id="builtin-choices"></div></section>
         <p class="mode-note" id="random-note">每轮随机由肖战或王一博登场，重新打开仍是同一位。</p>
         <section id="avatar-search-panel" hidden aria-label="明星头像搜索">
           <form id="avatar-search-form" class="search-form"><label for="star-name" class="sr-only">明星名字</label><input id="star-name" maxlength="60" placeholder="输入明星名字，例如：刘亦菲" autocomplete="off" required><button type="submit" id="search-avatars">搜索头像 <span aria-hidden="true">↗</span></button></form>
           <p class="search-hint">先检测国际图库及图片连接，无法访问时自动改用 360 国内图片搜索。照片选好后保存在本机。</p>
           <p id="search-source" class="search-source" hidden></p>
-          <p id="search-status" class="search-status" role="status" aria-live="polite">输入名字，找一张喜欢的照片。</p>
           <div id="avatar-results" class="avatar-results" aria-label="照片搜索结果"></div>
           <button type="button" id="more-avatars" class="text-button" hidden>再看一批照片 →</button>
+        </section>
+        <section id="avatar-upload-panel" hidden aria-label="本地头像上传">
+          <div class="upload-box"><span class="upload-symbol" aria-hidden="true">↥</span><strong>把喜欢的照片，变成喝水伙伴</strong><p>JPG、PNG 或 WebP · 最大 10 MB<br>裁切、去背景都在本机完成，图片不会上传。</p><button type="button" id="upload-avatar" class="secondary-button">选择头像图片</button><input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp" hidden></div>
+          <label class="upload-name-label" for="upload-name">伙伴名字</label><input id="upload-name" maxlength="60" placeholder="给这位伙伴起个名字" autocomplete="off">
+        </section>
+        <p id="search-status" class="search-status" role="status" aria-live="polite" hidden>输入名字，找一张喜欢的照片。</p>
           <section id="crop-panel" class="crop-panel" hidden aria-labelledby="crop-heading">
             <div class="crop-heading"><h3 id="crop-heading">调整范围，自动去除背景</h3><p>将头部放大、居中，自动保留头发与脸部。照片仅在本机处理。</p></div>
             <div class="crop-layout"><div class="crop-view"><canvas id="crop-canvas" width="512" height="512" aria-label="头像裁切预览"></canvas></div><div class="crop-controls"><label for="crop-zoom">放大 <output id="zoom-value">1.0×</output></label><input id="crop-zoom" type="range" min="1" max="4" step="0.05" value="1"><label for="crop-x">左右位置</label><input id="crop-x" type="range" min="0" max="100" step="1" value="50"><label for="crop-y">上下位置</label><input id="crop-y" type="range" min="0" max="100" step="1" value="35"><button type="button" class="secondary-button" id="use-avatar">使用这张头像</button></div></div>
             <div class="cutout-feedback"><p id="cutout-status" role="status" aria-live="polite">正在准备透明头像…</p><button type="button" class="text-button" id="retry-cutout">重新抠图</button></div><p class="photo-attribution" id="crop-credit"></p>
           </section>
           <div id="selected-avatar" class="selected-avatar" hidden><img id="selected-avatar-image" alt="已选头像"><div><strong id="selected-avatar-name"></strong><p id="selected-avatar-credit"></p><a id="selected-avatar-source" target="_blank" rel="noopener noreferrer">查看原图与许可 ↗</a><button type="button" class="text-button" id="remove-saved-background">给已选头像去除背景 <span aria-hidden="true">→</span></button></div></div>
-        </section>
       </section>
       <section class="settings-card" aria-labelledby="voice-heading">
         <div class="section-title"><span class="section-number">02</span><div><h2 id="voice-heading">用喜欢的声音，说一句关心</h2><p>选择声音，写一句属于你的提醒，也可以随时试听。</p></div></div>

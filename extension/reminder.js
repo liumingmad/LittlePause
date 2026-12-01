@@ -51,8 +51,8 @@ function renderPet(type,companion) {
   $('#pet-toolbar').hidden=!water;
   $('#pet-credits').hidden=!water;
   $('#pet-settings').hidden=!water;
-  $('#avatar-source').hidden=!water||companion!=='custom';
-  if(water&&companion==='custom'){
+  $('#avatar-source').hidden=!water||companion!=='custom'||settings.avatar?.sourceProvider==='upload';
+  if(water&&companion==='custom'&&settings.avatar.sourceProvider!=='upload'){
     $('#avatar-source').href=settings.avatar.sourceUrl;
     $('#avatar-source').title=`${settings.avatar.author} · ${settings.avatar.license}`;
   }

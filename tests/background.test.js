@@ -33,4 +33,21 @@ test('worker storage, alarms and reminder lifecycle',async t=>{
     chrome.runtime.onStartup.emit();
     assert.deepEqual((await send({action:'getCompanionSettings'})).state,settings);
   });
+  await t.test('legacy and newly saved avatars are retained across switching, concurrent saves and quota errors',async()=>{
+    const before=structuredClone(await state()),scheduled=[...alarms];
+    const legacy={name:'旧头像',dataUrl:'data:image/png;base64,bGVnYWN5',sourceUrl:'https://commons.wikimedia.org/wiki/File:Legacy.jpg',author:'作者',license:'CC BY 4.0',title:'Legacy'};
+    local.companionSettings={...DEFAULT_SETTINGS,avatarMode:'custom',avatar:legacy};delete local.avatarLibrary;
+    assert.equal((await send({action:'getAvatarLibrary'})).state[0].avatar.name,'旧头像');
+    const uploaded={name:'上传伙伴',dataUrl:'data:image/png;base64,dXBsb2Fk',sourceProvider:'upload',sourceUrl:'',author:'本地上传',license:'仅保存在本机',title:'Upload',backgroundRemoved:true};
+    const searched={...legacy,name:'搜索伙伴',dataUrl:'data:image/png;base64,c2VhcmNo'};
+    const settings=avatar=>({...DEFAULT_SETTINGS,avatarMode:'custom',avatar});
+    const results=await Promise.all([send({action:'saveCompanionSettings',settings:settings(uploaded)}),send({action:'saveCompanionSettings',settings:settings(searched)})]);
+    assert.ok(results.every(result=>result.ok));assert.equal(local.avatarLibrary.length,3);
+    await send({action:'saveCompanionSettings',settings:{...settings(uploaded),avatarMode:'builtin'}});
+    assert.equal(local.avatarLibrary.length,3);assert.deepEqual((await send({action:'getAvatarLibrary'})).state.map(e=>e.avatar.name),['旧头像','上传伙伴','搜索伙伴']);
+    const stored=structuredClone(local),original=chrome.storage.local.set;
+    chrome.storage.local.set=async()=>{throw new Error('QUOTA_BYTES exceeded');};
+    try{const response=await send({action:'saveCompanionSettings',settings:settings({...uploaded,dataUrl:'data:image/png;base64,bmV3'})});assert.equal(response.ok,false);assert.match(response.error,/空间不足/);assert.deepEqual(local,stored);}finally{chrome.storage.local.set=original;}
+    assert.deepEqual(await state(),before);assert.deepEqual([...alarms],scheduled);
+  });
 });
