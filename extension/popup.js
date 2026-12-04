@@ -5,6 +5,7 @@ let state,filter='all',editingId=null,selectedType='water',deletingId=null,splas
 $('#brand-icon').innerHTML=icon('leaf',18);
 $('#plus-icon').innerHTML=icon('plus',14);
 $('#footer-leaf').innerHTML=icon('leaf',12);
+$('.footer-version').textContent=`MADE FOR YOUR EVERYDAY · ${chrome.runtime.getManifest().version}`;
 $('#cancel-editor').innerHTML=icon('close',16);
 $('#delete-badge').innerHTML=icon('alert',22);
 $('#today').textContent=new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}).replace('星期',' / 星期');

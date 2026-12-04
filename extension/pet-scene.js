@@ -35,38 +35,75 @@ export function mountPet(stage,id,avatar=null,speech='主人，请喝水') {
     <linearGradient id="pet-suit" x2="1" y2="1"><stop stop-color="#b4d5ec"/><stop offset=".55" stop-color="#8bb5d6"/><stop offset="1" stop-color="#5d86b0"/></linearGradient>
     <linearGradient id="pet-glass" x2="1" y2="1"><stop stop-color="#fff" stop-opacity=".92"/><stop offset=".65" stop-color="#dcf6ff" stop-opacity=".42"/><stop offset="1" stop-color="#8dc0d8" stop-opacity=".72"/></linearGradient>
     <linearGradient id="pet-water" x2="0" y2="1"><stop stop-color="#b6ebfc"/><stop offset="1" stop-color="#58b4d8"/></linearGradient>
-    <clipPath id="pet-cup-clip"><path d="m244 147 6 43q15 6 30 0l6-43Z"/></clipPath>
+    <clipPath id="pet-cup-clip"><path d="M-19-33-15-4Q0 3 15-4L19-33Z"/></clipPath>
+    <clipPath id="pet-pitcher-clip"><path d="M7-23h27l-2 38q-11 8-22 0Z"/></clipPath>
     <filter id="pet-bubble-shadow" x="-12%" y="-15%" width="124%" height="145%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#3c6b82" flood-opacity=".12"/></filter>
   </defs>
-  <circle cx="148" cy="116" r="88" fill="url(#pet-halo)"/>
-  <ellipse cx="183" cy="199" rx="134" ry="9" fill="url(#pet-ground)"/>
-  <g class="pet-speech" filter="url(#pet-bubble-shadow)"><rect x="200" y="31" width="137" height="39" rx="14" fill="#fff" fill-opacity=".96" stroke="#cde4ef" stroke-width="1.2"/><path d="m210 69-10 12 24-11" fill="#fff"/><text x="268" y="55" text-anchor="middle" fill="#3e6680" font-size="13" font-weight="500" font-family="PingFang SC,Microsoft YaHei,sans-serif">主人，请喝水</text></g>
-  <g class="pet-arrival">
-    <path d="m110 156-4 31 M135 156l9 31" stroke="#456386" stroke-width="17" stroke-linecap="round"/>
-    <path d="M99 186h16v9H92q-1-7 7-9Z M137 186h15q9 4 7 9h-23Z" fill="#324b6b"/>
-    <path d="M101 111q22-12 43 0l6 51q-28 11-55 0Z" fill="url(#pet-suit)" stroke="#6286aa" stroke-width="1.4"/>
-    <path d="m113 108 9 35 10-35" fill="#f7fcff"/><path d="m120 115-3 7 5 16 5-16-4-7" fill="#6d90b5"/>
-    <path d="m106 110-5 21 13 6-4 5 12 13 M139 110l4 21-13 6 4 5-12 13" fill="none" stroke="#dceef8" stroke-width="1.5"/>
-    <path d="m131 132 7-2 1 4-7 2Z" fill="#f5fbff" opacity=".85"/>
-    <path d="m102 120-9 24 6 13" stroke="#7ca6c8" stroke-width="12" stroke-linecap="round" fill="none"/><circle cx="100" cy="158" r="6" fill="#ecc9b4"/>
-    <circle cx="123" cy="154" r="1.7" fill="#f5faff"/>
-    <g class="pet-pour-arm">
-      <path d="m143 121 24 11 20-8" fill="none" stroke="#6f9bc3" stroke-width="13" stroke-linecap="round"/>
-      <path d="m178 128 7-3" stroke="#ecf6fd" stroke-width="10"/><ellipse cx="190" cy="124" rx="8" ry="6" fill="#ecc9b4"/>
-      <g class="pet-pitcher"><path d="M182 96h33l-2 37q-13 10-26 0Z" fill="url(#pet-glass)" stroke="#75a6c2" stroke-width="1.5"/><path d="M182 103q-16-3-14 12 0 13 17 8" fill="none" stroke="#85b0c9" stroke-width="4"/><path d="M214 97h9l-9 11" fill="#d8f0fa" stroke="#75a6c2"/><path d="m187 112 3 19q10 6 19 0l2-19Z" fill="url(#pet-water)" fill-opacity=".75"/><path d="M188 112q12-4 23 0" stroke="#fff" fill="none" opacity=".9"/></g>
-    </g>
-    <g class="pet-serve-arm"><path d="m144 123 28 31 39 11" stroke="#759ec2" stroke-width="13" fill="none" stroke-linecap="round"/><path d="m204 163 10 3" stroke="#eef8ff" stroke-width="10"/><ellipse cx="220" cy="167" rx="10" ry="6" fill="#eeccb7"/></g>
-    <g class="pet-head"><svg x="74" y="4" width="104" height="112" viewBox="${companion.viewBox}" preserveAspectRatio="xMidYMax meet"><defs><clipPath id="pet-head-outline"><path d="${companion.outline}"/></clipPath></defs><image class="pet-portrait" href="${companion.portrait}" x="0" y="0" width="${companion.width}" height="${companion.height}" clip-path="url(#pet-head-outline)"/></svg></g>
+  <circle cx="163" cy="115" r="102" fill="url(#pet-halo)"/>
+  <ellipse cx="192" cy="196" rx="141" ry="11" fill="url(#pet-ground)"/>
+  <g>
+    <path d="M223 156h9l-5 37q-1 4-7 1Zm69 0h9l4 38q-6 3-7-1Z" fill="#87aaa8"/>
+    <path d="M230 172h68v4h-68Z" fill="#9ab9b5"/>
+    <rect x="209" y="151" width="106" height="10" rx="4" fill="#a6c9c1"/>
+    <path d="M214 153h96" stroke="#d3e7e1" stroke-width="2" stroke-linecap="round"/>
+    <ellipse class="pet-cup-shadow" cx="242" cy="151" rx="23" ry="3.5" fill="#527e82" opacity=".23"/>
   </g>
-  <path class="pet-stream" d="M220 116q20 7 41 44" fill="none" stroke="#74cae8" stroke-width="3.2" stroke-linecap="round"/>
-  <g class="pet-receive-cup"><g class="pet-cup-bob">
-    <ellipse cx="265" cy="194" rx="30" ry="5" fill="#8bb7cb" opacity=".2"/>
-    <path d="m244 147 6 43q15 6 30 0l6-43Z" fill="url(#pet-glass)" stroke="#72a3bf" stroke-width="1.5"/>
-    <g clip-path="url(#pet-cup-clip)"><g class="pet-scene-water"><path d="M243 161h46v34h-46Z" fill="url(#pet-water)" fill-opacity=".7"/><ellipse cx="265" cy="162" rx="22" ry="4" fill="#d9f5fe"/><circle cx="258" cy="176" r="1.4" fill="#fff" opacity=".75"/><circle cx="272" cy="182" r="1.1" fill="#fff" opacity=".65"/></g></g>
-    <ellipse cx="265" cy="147" rx="21" ry="5" fill="#f8fdff" fill-opacity=".68" stroke="#7baac2" stroke-width="1.2"/>
-    <path d="m249 154 4 29" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".92"/>
-  </g></g>
-  <g fill="#fff" class="pet-sparkles"><path d="m304 114 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><circle cx="68" cy="118" r="2.5"/><circle cx="319" cy="157" r="2"/><circle cx="292" cy="96" r="1.6" opacity=".7"/></g>
+  <g class="pet-arrival">
+    <ellipse cx="132" cy="195" rx="48" ry="7" fill="url(#pet-ground)"/>
+    <g fill="none" stroke-width="14" stroke-linecap="round" stroke-linejoin="round">
+      <path class="pet-leg-far" d="M143 151Q146 165 141 185" stroke="#526d8b"/>
+      <path class="pet-shoe-far" d="M-6-1h11q10 1 10 9l-2 2H-6Z" fill="#3d5470"/>
+      <path class="pet-leg-near" d="M123 151Q119 168 119 185" stroke="#6582a2"/>
+      <path class="pet-shoe-near" d="M-6-1h11q10 1 10 9l-2 2H-7Z" fill="#314b68"/>
+    </g>
+    <g class="pet-pour-arm">
+      <path class="pet-pour-sleeve" d="M151 115Q165 153 170 147" fill="none" stroke="#6d95b6" stroke-width="13" stroke-linecap="round"/>
+      <g class="pet-pitcher">
+        <g transform="translate(-42 25)">
+          <path d="M8-15q-15-3-14 11 1 12 15 9" fill="none" stroke="#78a6b7" stroke-width="4"/>
+          <path d="M7-23h27l-2 38q-11 8-22 0Z" fill="url(#pet-glass)"/>
+          <g clip-path="url(#pet-pitcher-clip)">
+            <path class="pet-pitcher-water" d="M-17-7Q0-10 19-7t36 0V45h-72Z" fill="url(#pet-water)" stroke="#9bddf2" stroke-width="1"/>
+          </g>
+          <path d="M7-23h27l-2 38q-11 8-22 0Z" fill="none" stroke="#72a3b8" stroke-width="1.4"/>
+          <path d="M33-23l9-2-8 11" fill="#e0f3f8" stroke="#72a3b8" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="m12-17 2 27" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".9"/>
+          <ellipse rx="6.5" ry="5.5" fill="#ecc9b4"/>
+        </g>
+      </g>
+    </g>
+    <g class="pet-upper">
+      <path d="M115 110q22-12 43 0l7 47q-29 12-57 0Z" fill="url(#pet-suit)" stroke="#6286aa" stroke-width="1.4"/>
+      <path d="m127 107 9 34 10-34" fill="#f7fcff"/><path d="m134 113-3 7 5 16 5-16-4-7" fill="#6d90b5"/>
+      <path d="m120 109-5 20 13 6-4 5 12 12 M153 109l4 20-13 6 4 5-12 12" fill="none" stroke="#dceef8" stroke-width="1.5"/>
+      <path d="m145 130 7-2 1 4-7 2Z" fill="#f5fbff" opacity=".85"/>
+      <circle cx="137" cy="153" r="1.7" fill="#f5faff"/>
+      <g class="pet-head"><svg x="88" y="3" width="100" height="111" viewBox="${companion.viewBox}" preserveAspectRatio="xMidYMax meet"><defs><clipPath id="pet-head-outline"><path d="${companion.outline}"/></clipPath></defs><image class="pet-portrait" href="${companion.portrait}" x="0" y="0" width="${companion.width}" height="${companion.height}" clip-path="url(#pet-head-outline)"/></svg></g>
+    </g>
+    <g class="pet-serve-arm">
+      <path class="pet-serve-sleeve" d="M151 119Q173 138 201 120" fill="none" stroke="#7ca6c8" stroke-width="13" stroke-linecap="round"/>
+      <ellipse class="pet-serve-hand" cx="0" cy="0" rx="6.5" ry="5.5" fill="#eeccb7"/>
+    </g>
+  </g>
+  <g class="pet-receive-cup">
+    <path d="M-19-33-15-4Q0 3 15-4L19-33Z" fill="url(#pet-glass)"/>
+    <g clip-path="url(#pet-cup-clip)">
+      <g class="pet-scene-water">
+        <path d="M-21 0h42v32h-42Z" fill="url(#pet-water)" fill-opacity=".8"/>
+        <ellipse cx="0" cy="0" rx="21" ry="3.2" fill="#b9eafa"/>
+        <ellipse class="pet-ripple" cx="2" cy="0" rx="9" ry="2.4" fill="none" stroke="#fff" stroke-width="1.1"/>
+      </g>
+    </g>
+    <path d="M-19-33-15-4Q0 3 15-4L19-33" fill="none" stroke="#72a3bf" stroke-width="1.5"/>
+    <ellipse cy="-33" rx="19" ry="4.5" fill="#f8fdff" fill-opacity=".6" stroke="#7baac2" stroke-width="1.2"/>
+    <path d="m-13-26 2 16" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".92"/>
+    <path class="pet-cup-grip" d="M-18-16q8-4 9 0.5 0 4-8 5.5" fill="#eeccb7" stroke="#e6bba4" stroke-width="1"/>
+  </g>
+  <g class="pet-stream" fill="none" stroke-linecap="round">
+    <path class="pet-jet" d="M246 67C251 91 250 117 244 140" stroke="#68bfdf" stroke-width="3.5"/>
+    <path class="pet-jet pet-jet-glints" d="M246 67C251 91 250 117 244 140" stroke="#e0f7ff" stroke-width="1.25"/>
+  </g>
+  <g class="pet-speech" filter="url(#pet-bubble-shadow)"><rect x="200" y="31" width="137" height="39" rx="14" fill="#fff" fill-opacity=".96" stroke="#cde4ef" stroke-width="1.2"/><path d="m210 69-10 12 24-11" fill="#fff"/><text x="268" y="55" text-anchor="middle" fill="#3e6680" font-size="13" font-weight="500" font-family="PingFang SC,Microsoft YaHei,sans-serif">主人，请喝水</text></g>
   </svg>`;
   setPetSpeech(stage,speech);
   if(id==='custom') {
