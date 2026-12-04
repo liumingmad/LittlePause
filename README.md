@@ -1,6 +1,6 @@
 # 片刻 · 日常提醒
 
-可直接加载到 Chrome 的 Manifest V3 扩展，无须编译。点击工具栏图标管理提醒，到点打开独立提醒窗口。界面以暖纸色、墨绿和宋体标题构成日常手帐风格，搭配本地插画与喝水伙伴动画。
+可直接加载到 Chrome 的 Manifest V3 扩展，无须编译。点击工具栏图标管理提醒，到点打开独立提醒窗口。界面提供五套可选皮肤，搭配宋体标题构成日常手帐风格，搭配本地插画与喝水伙伴动画。
 
 ## 安装（约一分钟）
 
@@ -11,7 +11,14 @@
 5. 点击 Chrome 工具栏的拼图图标，将「片刻 · 日常提醒」固定到工具栏。
 6. 点击插件图标，点击任意提醒右侧的「预览」，即可查看弹窗效果。
 
-若使用 `dist/片刻提醒-Chrome-v1.8.0.zip`：先解压，再加载其中的 **pianke-reminder** 文件夹。不要直接选择 ZIP 文件；本包用于本地「加载已解压的扩展程序」，未发布到 Chrome 应用商店。
+若使用 `dist/片刻提醒-Chrome-v1.9.0.zip`：先解压，再加载其中的 **pianke-reminder** 文件夹。不要直接选择 ZIP 文件；本包用于本地「加载已解压的扩展程序」，未发布到 Chrome 应用商店。
+
+## v1.9 可选皮肤
+
+- 首页右上角点击「个性设置」，在皮肤区选择森林纸笺、晴空海盐、樱花手札、暖杏日落或静谧夜色。每套提供配色预览，支持键盘选择。
+- 皮肤点击后立即应用并自动保存，无需再点击底部的伙伴设置保存按钮。主面板、设置、素材来源及五种提醒窗口同步换装。
+- 默认保留森林纸笺与原有提醒类型配色；夜色皮肤适配深色背景、文字、输入框和按钮。重启浏览器、断网后继续保留选择。
+- 皮肤偏好单独保存在本机，不改变伙伴、语音、提醒计划或饮水记录，不增加权限。
 
 ## v1.8 提醒窗口适配
 
@@ -132,6 +139,7 @@ python3 scripts/package.py
 ```sh
 node scripts/browser-smoke.mjs
 node scripts/reminder-layout-smoke.mjs
+node scripts/skin-smoke.mjs
 node scripts/pet-smoke.mjs
 node scripts/settings-smoke.mjs
 node scripts/cutout-smoke.mjs
@@ -156,6 +164,8 @@ node scripts/avatar-library-smoke.mjs
 
 测试中的提醒时间被缩短，仅测试浏览器的临时数据会受影响，安装包不含测试数据。
 
+`scripts/skin-smoke.mjs` 检查五套皮肤的跨页同步、五类提醒和编辑框显示、窄屏布局、浏览器重启与离线保留，以及保存失败恢复；截图位于 `output/playwright/skins/`。
+
 ## 文件
 
 - `extension/manifest.json`：安装入口及最小权限。
@@ -168,6 +178,7 @@ node scripts/avatar-library-smoke.mjs
 - `extension/companion-settings.js / avatar-search.js`：配置校验、离线语音列表和公开照片搜索。
 - `extension/narration-player.js`：默认录音与本机自定义文字朗读、音色选择和播放取消。
 - `extension/head-cutout.js / head-cutout-worker.js / head-mask.js`：本地模型调用、后台计算和透明头部蒙版。
+- `extension/themes.js / themes.css`：皮肤预览、独立本地偏好与跨页配色。
 - `extension/credits.html`：照片作者、来源及许可。
 - `extension/assets/`：离线插画、图标、真人原始照片及中文旁白录音。
 - `artifacts/`：实际浏览器截图。

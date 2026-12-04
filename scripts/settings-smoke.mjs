@@ -32,7 +32,7 @@ try {
   let worker=context.serviceWorkers()[0]||await context.waitForEvent('serviceworker');
   const id=new URL(worker.url()).hostname,base=`chrome-extension://${id}/`;
   const home=await context.newPage();await home.setViewportSize({width:400,height:600});await home.goto(base+'popup.html');await home.waitForSelector('.reminder-row');
-  const next=context.waitForEvent('page');await home.getByRole('button',{name:'喝水伙伴设置'}).click();
+  const next=context.waitForEvent('page');await home.getByRole('button',{name:'皮肤与伙伴设置'}).click();
   const page=await next;await page.waitForSelector('#settings-pet-stage .pet-portrait');
   const baseline=await readState(worker);assert.equal(requests,0,'Opening settings must not send a search');
   await page.screenshot({path:path.join(root,'artifacts/companion-settings.png'),fullPage:true,animations:'disabled'});

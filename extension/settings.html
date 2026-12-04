@@ -3,11 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>片刻 · 喝水伙伴设置</title>
+  <title>片刻 · 个性设置</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="pet.css">
   <link rel="stylesheet" href="settings.css">
   <script type="module" src="settings.js"></script>
+  <link rel="stylesheet" href="themes.css">
+  <script type="module" src="themes.js"></script>
 </head>
 <body class="settings-page">
 <div class="settings-shell">
@@ -25,8 +27,21 @@
   <div class="settings-intro">
     <p class="eyebrow">MAKE IT YOUR MOMENT</p>
     <h1>喜欢的面孔，<em>熟悉的陪伴。</em></h1>
-    <p>选一位喝水伙伴，再挑一种你喜欢的声音，让每次补水都像老朋友的问候。</p>
+    <p>选一套皮肤、一位喝水伙伴，再挑一种喜欢的声音，让每次提醒都合你心意。</p>
   </div>
+
+  <section class="settings-card skin-section" aria-labelledby="skin-heading">
+    <div class="skin-heading-row">
+      <div>
+        <p class="eyebrow">A LITTLE CHANGE OF SCENERY</p>
+        <h2 id="skin-heading">给日常，换一种心情</h2>
+        <p class="skin-intro">五套配色，从明亮的早晨到安静的夜晚。</p>
+      </div>
+      <span class="skin-auto-tag">皮肤自动保存</span>
+    </div>
+    <div id="skin-options" class="skin-options" role="group" aria-label="界面皮肤"></div>
+    <p id="skin-status" class="skin-status" role="status" aria-live="polite">正在读取皮肤设置…</p>
+  </section>
 
   <div class="settings-layout">
     <main class="settings-main">
