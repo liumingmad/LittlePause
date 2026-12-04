@@ -16,7 +16,7 @@ let state,current,busy=false,activeSceneKey=null,activeVoice=null,activeAutoplay
 let settings=normalizeSettings();
 const audio=$('#pet-audio');
 const narrator=createNarrationPlayer(audio,{
-  onState:state=>{$('#play-narration').textContent=state==='playing'?'♪ 正在播放':state==='ended'?'▷ 再听一次':'▷ 播放旁白';},
+  onState:state=>{const b=$('#play-narration');b.textContent=state==='playing'?'♪ 正在播放':state==='ended'?'▷ 再听一次':'▷ 播放旁白';b.classList.toggle('is-playing',state==='playing');},
   onError:(error,{automatic})=>{if(!automatic)toast(error.message);}
 });
 const tags={water:'HYDRATE & FEEL GOOD',meal:'SLOW DOWN & ENJOY',stretch:'MOVE A LITTLE, FEEL BETTER',work:'A GOOD DAY, WELL SPENT',custom:'MAKE TIME FOR YOURSELF'};
@@ -30,10 +30,10 @@ async function narrate(automatic=false) {
   } catch (error) {
     // Browsers may require a click before playing sound. The same local recording
     // remains available via the visible narration button, without remote TTS.
-    if(attempt===narrationAttempt){$('#play-narration').textContent='▷ 播放旁白';if(!automatic) toast(error.message);}
+    if(attempt===narrationAttempt){$('#play-narration').textContent='▷ 播放旁白';$('#play-narration').classList.remove('is-playing');if(!automatic) toast(error.message);}
   }
 }
-function stopNarration(){narrationAttempt++;narrator.stop();$('#play-narration').textContent='▷ 播放旁白';}
+function stopNarration(){narrationAttempt++;narrator.stop();$('#play-narration').textContent='▷ 播放旁白';$('#play-narration').classList.remove('is-playing');}
 $('#play-narration').addEventListener('click',()=>narrate());
 $('#switch-pet').addEventListener('click',()=>{
   if(!isPreview) return;

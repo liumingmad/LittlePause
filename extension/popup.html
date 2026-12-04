@@ -1,28 +1,201 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>片刻 · 日常提醒</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pet.css"><script type="module" src="popup.js"></script></head>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>片刻 · 日常提醒</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pet.css">
+  <script type="module" src="popup.js"></script>
+</head>
 <body class="popup-page">
 <div class="app-shell">
-  <header class="topbar"><div class="brand"><span class="brand-symbol" id="brand-icon"></span><span class="brand-name">片刻<span class="brand-sub">LITTLE PAUSE</span></span></div><div class="topbar-tools"><span class="local-tag"><i></i> 本地守护</span><button type="button" class="settings-entry" id="open-settings" aria-label="喝水伙伴设置">伙伴设置 <span aria-hidden="true">↗</span></button></div></header>
-  <section class="greeting"><div class="greeting-meta"><p class="eyebrow" id="today"></p><span class="edition-mark">YOUR DAILY COMPANION</span></div><h1>给生活，留个<span>片刻。</span><span class="tiny-star" aria-hidden="true">✳</span></h1></section>
-  <section class="water-card"><div class="water-copy"><span class="small-label">TODAY’S HYDRATION</span><h2>每一杯，都是对自己的照顾</h2><div class="water-number"><strong id="water-ml">0</strong><span>/ 2,000 ml</span></div><div class="water-progress"><span id="water-progress"></span></div><button class="water-add" id="add-water" type="button">＋ 记录一杯 <span>250 ml</span></button></div><svg class="water-illustration homepage-cup" viewBox="0 0 180 160" role="img" aria-label="今日饮水水位" id="homepage-cup"><defs><linearGradient id="home-glass"><stop stop-color="#fff" stop-opacity=".8"/><stop offset=".6" stop-color="#d9edf5" stop-opacity=".25"/><stop offset="1" stop-color="#93becb" stop-opacity=".6"/></linearGradient><linearGradient id="home-water" x2="0" y2="1"><stop stop-color="#badfeb"/><stop offset="1" stop-color="#69afc7"/></linearGradient><clipPath id="home-cup-clip"><path d="m56 37 10 91q28 12 56 0l10-91Z"/></clipPath></defs><ellipse cx="94" cy="140" rx="59" ry="9" fill="none" stroke="#fff" stroke-opacity=".7"/><ellipse cx="94" cy="140" rx="43" ry="6" fill="none" stroke="#fff" stroke-opacity=".55"/><path d="m56 37 10 91q28 13 56 0l10-91Z" fill="url(#home-glass)" stroke="#8fb7c3" stroke-width="1.2"/><g clip-path="url(#home-cup-clip)"><g id="homepage-water-fill" class="hydration-fill"><rect x="50" y="131" width="90" height="100" fill="url(#home-water)" fill-opacity=".8"/><ellipse cx="94" cy="131" rx="43" ry="7" fill="#d9f3fb" stroke="#9ccbd8" stroke-width=".6"/></g></g><ellipse cx="94" cy="37" rx="38" ry="8" fill="#ffffffa0" stroke="#8fb7c3" stroke-width="1.2"/><path d="m61 45 9 77" fill="none" stroke="#fff" stroke-width="2" stroke-opacity=".8"/><path d="M72 129q22 7 44 0" fill="none" stroke="#8bb4c3"/><path d="m146 72 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#fff"/></svg></section>
-  <section class="list-heading"><div><h2>日常小事 <span id="total-count">4</span></h2><p id="list-summary">让每一天，都有自己的节奏</p></div><button class="add-button" id="add-reminder" type="button"><span id="plus-icon"></span>新增</button></section>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-symbol" id="brand-icon"></span>
+      <span class="brand-name">片刻<span class="brand-sub">LITTLE PAUSE</span></span>
+    </div>
+    <div class="topbar-tools">
+      <span class="local-tag"><i></i> 本地守护</span>
+      <button type="button" class="settings-entry" id="open-settings" aria-label="喝水伙伴设置">伙伴设置 <span aria-hidden="true">↗</span></button>
+    </div>
+  </header>
+
+  <section class="greeting">
+    <div class="greeting-meta">
+      <p class="eyebrow" id="today"></p>
+      <span class="edition-mark">YOUR DAILY COMPANION</span>
+    </div>
+    <h1>给生活，留个<span>片刻。</span><span class="tiny-star" aria-hidden="true">✳</span></h1>
+  </section>
+
+  <section class="water-card" id="water-card">
+    <div class="water-copy">
+      <div class="water-label-row">
+        <span class="small-label">TODAY’S HYDRATION</span>
+        <span class="water-cups" id="water-cups">0 / 8 杯</span>
+      </div>
+      <h2>每一杯，都是对自己的照顾</h2>
+      <div class="water-number">
+        <strong id="water-ml">0</strong><span>/ 2,000 ml</span>
+      </div>
+      <div class="water-progress"><span id="water-progress"></span></div>
+    </div>
+    <div class="water-visual">
+      <svg class="water-illustration homepage-cup" viewBox="0 0 180 155" role="img" aria-label="今日饮水水位" id="homepage-cup">
+        <defs>
+          <linearGradient id="home-glass" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#fff" stop-opacity=".86"/>
+            <stop offset=".55" stop-color="#d9edf5" stop-opacity=".24"/>
+            <stop offset="1" stop-color="#93becb" stop-opacity=".62"/>
+          </linearGradient>
+          <linearGradient id="home-water" x2="0" y2="1">
+            <stop stop-color="#c3edf9"/>
+            <stop offset="1" stop-color="#60aec9"/>
+          </linearGradient>
+          <clipPath id="home-cup-clip"><path d="m56 35 10 91q28 12 56 0l10-91Z"/></clipPath>
+        </defs>
+        <ellipse cx="94" cy="138" rx="58" ry="9" fill="none" stroke="#fff" stroke-opacity=".55"/>
+        <ellipse cx="94" cy="138" rx="42" ry="6" fill="none" stroke="#fff" stroke-opacity=".42"/>
+        <path d="m56 35 10 91q28 13 56 0l10-91Z" fill="url(#home-glass)" stroke="#9ac4d0" stroke-width="1.3"/>
+        <g clip-path="url(#home-cup-clip)">
+          <g id="homepage-water-fill" class="hydration-fill">
+            <rect x="50" y="129" width="90" height="100" fill="url(#home-water)" fill-opacity=".85"/>
+            <ellipse cx="94" cy="129" rx="43" ry="7" fill="#dff6fd" stroke="#a3d2df" stroke-width=".7"/>
+            <circle cx="80" cy="148" r="1.8" fill="#fff" opacity=".65"/>
+            <circle cx="105" cy="160" r="1.4" fill="#fff" opacity=".55"/>
+          </g>
+        </g>
+        <ellipse cx="94" cy="35" rx="38" ry="8" fill="#ffffffa8" stroke="#9ac4d0" stroke-width="1.2"/>
+        <path d="m62 44 9 76" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-opacity=".82"/>
+        <path d="M72 127q22 7 44 0" fill="none" stroke="#8bb4c3"/>
+        <path class="cup-sparkle" d="m146 68 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#f7f6d8"/>
+      </svg>
+      <button class="water-add" id="add-water" type="button">＋ 记录一杯 <span>250 ml</span></button>
+    </div>
+  </section>
+
+  <section class="list-heading">
+    <div>
+      <h2>日常小事 <span id="total-count">4</span></h2>
+      <p id="list-summary">让每一天，都有自己的节奏</p>
+    </div>
+    <button class="add-button" id="add-reminder" type="button"><span id="plus-icon"></span>新增</button>
+  </section>
+
   <button class="pending-banner" id="pending" hidden type="button"></button>
-  <nav class="filters" aria-label="筛选提醒"><button type="button" data-filter="all" class="selected" aria-pressed="true">全部提醒</button><button type="button" data-filter="active" aria-pressed="false">进行中</button><button type="button" data-filter="paused" aria-pressed="false">已暂停</button><button type="button" data-filter="history" aria-pressed="false">记录</button></nav>
-  <main id="reminder-list" aria-live="polite"><p class="empty">正在准备你的小小提醒…</p></main>
-  <footer class="app-footer"><span id="footer-leaf"></span><span>慢一点，也很好。</span><span class="footer-version">MADE FOR YOUR EVERYDAY · 1.6</span></footer>
+
+  <nav class="filters" aria-label="筛选提醒">
+    <button type="button" data-filter="all" class="selected" aria-pressed="true">全部提醒</button>
+    <button type="button" data-filter="active" aria-pressed="false">进行中</button>
+    <button type="button" data-filter="paused" aria-pressed="false">已暂停</button>
+    <button type="button" data-filter="history" aria-pressed="false">记录</button>
+  </nav>
+
+  <main id="reminder-list" aria-live="polite">
+    <p class="empty">正在准备你的小小提醒…</p>
+  </main>
+
+  <footer class="app-footer">
+    <span id="footer-leaf"></span>
+    <span>慢一点，也很好。</span>
+    <span class="footer-version">MADE FOR YOUR EVERYDAY · 1.8</span>
+  </footer>
 </div>
-<dialog id="editor" aria-labelledby="editor-title"><form id="reminder-form">
-  <header class="dialog-header"><div><p class="eyebrow">A LITTLE MOMENT</p><h2 id="editor-title">新增提醒</h2></div><button type="button" class="icon-button" id="cancel-editor" aria-label="关闭编辑"></button></header>
-  <label class="field-label">提醒类型</label><div class="type-picker" id="type-picker"></div>
-  <label class="field-label" for="title">提醒名称</label><input id="title" name="title" maxlength="40" placeholder="给这件小事起个名字" required>
-  <label class="field-label" for="message">提醒文案 <span>选填</span></label><textarea id="message" name="message" maxlength="160" rows="2" placeholder="到点时，想对自己说些什么？"></textarea>
-  <label class="field-label" for="mode">提醒方式</label><select id="mode" name="mode"><option value="interval">间隔提醒</option><option value="daily">每天定时</option><option value="once">仅提醒一次</option></select>
-  <div id="interval-fields"><div class="field-label">每隔多久</div><div class="input-unit"><input id="interval" type="number" min="1" max="1440" value="60" aria-label="间隔分钟数"><span>分钟</span></div><label class="field-label">提醒时段</label><div class="time-range"><input id="start" type="time" value="09:00" aria-label="开始时间"><span>至</span><input id="end" type="time" value="18:00" aria-label="结束时间"></div></div>
-  <div id="daily-fields" hidden><label class="field-label" for="times">提醒时间 <span>多个时间用逗号分隔</span></label><input id="times" value="11:40" placeholder="09:00, 18:00"></div>
-  <div id="once-fields" hidden><label class="field-label" for="at">日期和时间</label><input id="at" type="datetime-local"></div>
-  <div id="days-field"><label class="field-label">重复日期</label><div class="day-picker" id="days"></div></div>
-  <p class="form-error" id="form-error" role="alert" hidden></p><button type="submit" class="primary-button" id="save-reminder">保存提醒</button>
-</form></dialog>
-<dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title"><h2 id="delete-title">删除这条提醒？</h2><p>删除后将停止提醒，也会取消它的稍后提醒。</p><div class="confirm-actions"><button type="button" class="secondary-button" id="cancel-delete">再想想</button><button type="button" class="danger-button" id="confirm-delete">删除提醒</button></div></dialog>
+
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="reminder-form">
+    <header class="dialog-header">
+      <div>
+        <p class="eyebrow">A LITTLE MOMENT</p>
+        <h2 id="editor-title">新增提醒</h2>
+      </div>
+      <button type="button" class="icon-button" id="cancel-editor" aria-label="关闭编辑"></button>
+    </header>
+
+    <label class="field-label">提醒类型</label>
+    <div class="type-picker" id="type-picker"></div>
+
+    <label class="field-label" for="title">提醒名称</label>
+    <input id="title" name="title" maxlength="40" placeholder="给这件小事起个名字" required>
+
+    <label class="field-label" for="message">提醒文案 <span>选填</span></label>
+    <textarea id="message" name="message" maxlength="160" rows="2" placeholder="到点时，想对自己说些什么？"></textarea>
+
+    <label class="field-label" for="mode">提醒方式</label>
+    <div class="select-wrap">
+      <select id="mode" name="mode">
+        <option value="interval">间隔提醒</option>
+        <option value="daily">每天定时</option>
+        <option value="once">仅提醒一次</option>
+      </select>
+    </div>
+
+    <div id="interval-fields" class="schedule-group">
+      <div class="field-label-row">
+        <label class="field-label" for="interval">每隔多久</label>
+        <div class="quick-pills" id="interval-presets" aria-label="常用间隔">
+          <button type="button" class="quick-pill" data-interval="30">30分</button>
+          <button type="button" class="quick-pill" data-interval="45">45分</button>
+          <button type="button" class="quick-pill" data-interval="60">60分</button>
+          <button type="button" class="quick-pill" data-interval="90">90分</button>
+        </div>
+      </div>
+      <div class="input-unit">
+        <input id="interval" type="number" min="1" max="1440" value="60" aria-label="间隔分钟数">
+        <span>分钟</span>
+      </div>
+      <label class="field-label">提醒时段</label>
+      <div class="time-range">
+        <input id="start" type="time" value="09:00" aria-label="开始时间">
+        <span>至</span>
+        <input id="end" type="time" value="18:00" aria-label="结束时间">
+      </div>
+    </div>
+
+    <div id="daily-fields" class="schedule-group" hidden>
+      <label class="field-label" for="times">提醒时间 <span>多个时间用逗号分隔</span></label>
+      <input id="times" value="11:40" placeholder="09:00, 18:00">
+      <div class="quick-pills quick-pills-wrap" id="daily-presets" aria-label="快捷时间点">
+        <button type="button" class="quick-pill" data-time="09:00">09:00</button>
+        <button type="button" class="quick-pill" data-time="11:40">11:40</button>
+        <button type="button" class="quick-pill" data-time="15:00">15:00</button>
+        <button type="button" class="quick-pill" data-time="18:00">18:00</button>
+        <button type="button" class="quick-pill" data-time="21:00">21:00</button>
+      </div>
+    </div>
+
+    <div id="once-fields" class="schedule-group" hidden>
+      <label class="field-label" for="at">日期和时间</label>
+      <input id="at" type="datetime-local">
+    </div>
+
+    <div id="days-field" class="schedule-group">
+      <div class="field-label-row">
+        <label class="field-label">重复日期</label>
+        <div class="quick-pills" aria-label="日期快捷选择">
+          <button type="button" class="quick-pill" data-day-preset="everyday">每天</button>
+          <button type="button" class="quick-pill" data-day-preset="workdays">工作日</button>
+        </div>
+      </div>
+      <div class="day-picker" id="days"></div>
+    </div>
+
+    <p class="form-error" id="form-error" role="alert" hidden></p>
+    <button type="submit" class="primary-button" id="save-reminder">保存提醒</button>
+  </form>
+</dialog>
+
+<dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="delete-title">
+  <div class="confirm-badge" id="delete-badge" aria-hidden="true"></div>
+  <h2 id="delete-title">删除这条提醒？</h2>
+  <p>删除后将停止提醒，也会取消它的稍后提醒。</p>
+  <div class="confirm-actions">
+    <button type="button" class="secondary-button" id="cancel-delete">再想想</button>
+    <button type="button" class="danger-button" id="confirm-delete">删除提醒</button>
+  </div>
+</dialog>
+
 <div id="toast" class="toast" role="status" hidden></div>
-</body></html>
+</body>
+</html>

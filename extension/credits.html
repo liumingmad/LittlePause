@@ -1,4 +1,43 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>片刻 · 素材来源</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="pet.css"></head><body class="credits-page"><h1>喝水伙伴 · 素材来源</h1><p>本版采用真人原始照片，在浏览器里用 SVG 蒙版显示头部，搭配自行绘制的卡通西装身体。照片文件保留原样，面部没有经过 AI 重绘；改变的是展示范围、尺寸、身体和动作。</p>
-<h2>肖战照片</h2><p>作品：Xiao Zhan at the Weibo Night Ceremony January 11 2020。作者：Pobediti丨肖战。照片来源：<a href="https://commons.wikimedia.org/wiki/File:Xiao_Zhan_at_the_Weibo_Night_Ceremony_January_11_2020.jpg" target="_blank" rel="noopener">Wikimedia Commons 文件页</a>。许可：<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>。本插件对展示进行头部蒙版、缩放和卡通身体组合；肖战人物组合视觉（含裁切布局和 SVG 身体）同样以 CC BY-SA 4.0 提供。原始文件保存在 assets/pets/xiao-zhan-photo.jpg。</p>
-<h2>王一博照片</h2><p>作品：王一博.jpg，2018。作者：Aco。照片来源：<a href="https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E4%B8%80%E5%8D%9A.jpg" target="_blank" rel="noopener">Wikimedia Commons 文件页</a>。许可：<a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>。展示进行了头部蒙版、缩放和卡通身体组合。原始文件保存在 assets/pets/wang-yibo-photo.jpg。</p>
-<h2>卡通造型、动画与旁白</h2><p>卡通造型及动作由本项目绘制与编排。两位人物组合的视觉贡献统一按 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> 提供，许可不改变其余功能代码的状态。旁白由 macOS 本地普通合成语音生成，随插件打包为离线录音：婷婷（普通话）「主人，请喝水」；Eddy（普通话）「忙了一会儿，喝杯水吧」；Flo（普通话）「叮咚，补水时间到啦」；善怡（粤语）「主人，飲啖水，休息一下啦」。默认台词使用上述离线录音；自定义台词通过浏览器调用本机可用的中文音色朗读，不上传文案。这些声音不是头像人物的原声或声音模仿。本项目为个人提醒工具，未表示照片作者或人物对本工具的认可或代言。</p><h2>自选头像</h2><p>搜索优先使用 Wikimedia Commons，无法访问时自动改用 360 国内图片搜索。用户选取的头像在本机裁切、去除背景后缓存；原作品标题、作者或来源网站、版权说明及来源链接与头像一起保存，可在「伙伴设置」及提醒底部「头像来源」查看。裁切和动画组合不改变原照片的许可要求。国内搜索结果的版权以原网站说明为准，不视为 Wikimedia 的开放许可。也可以上传本地 JPG、PNG 或 WebP 照片，本地上传的头像仅在这台电脑上处理和保存，不附带外部来源链接。搜索和上传头像保存后，均可从「固定伙伴」中再次选择。</p><h2>本地抠图组件</h2><p>头像分割使用 Google MediaPipe Tasks Vision 1.2.3 与 Selfie Multiclass 256 × 256 模型，只保留主要人脸的头发与面部区域。运行库、模型和许可随扩展打包，均按 Apache-2.0 提供。模型只在本机运行，不上传照片。组件来源及校验和见安装目录 vendor/mediapipe/。</p></body></html>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>片刻 · 素材来源</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="pet.css">
+</head>
+<body class="credits-page">
+  <header class="credits-topbar">
+    <a class="credits-back" href="settings.html">← 返回伙伴设置</a>
+    <span class="eyebrow">CREDITS &amp; LICENSES</span>
+  </header>
+  <h1>喝水伙伴 · 素材来源</h1>
+  <p class="credits-lead">本版采用真人原始照片，在浏览器里用 SVG 蒙版显示头部，搭配自行绘制的卡通西装身体。照片文件保留原样，面部没有经过 AI 重绘；改变的是展示范围、尺寸、身体和动作。</p>
+
+  <section class="credits-card">
+    <h2>肖战照片</h2>
+    <p>作品：Xiao Zhan at the Weibo Night Ceremony January 11 2020。作者：Pobediti丨肖战。照片来源：<a href="https://commons.wikimedia.org/wiki/File:Xiao_Zhan_at_the_Weibo_Night_Ceremony_January_11_2020.jpg" target="_blank" rel="noopener">Wikimedia Commons 文件页</a>。许可：<a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>。本插件对展示进行头部蒙版、缩放和卡通身体组合；肖战人物组合视觉（含裁切布局和 SVG 身体）同样以 CC BY-SA 4.0 提供。原始文件保存在 assets/pets/xiao-zhan-photo.jpg。</p>
+  </section>
+
+  <section class="credits-card">
+    <h2>王一博照片</h2>
+    <p>作品：王一博.jpg，2018。作者：Aco。照片来源：<a href="https://commons.wikimedia.org/wiki/File:%E7%8E%8B%E4%B8%80%E5%8D%9A.jpg" target="_blank" rel="noopener">Wikimedia Commons 文件页</a>。许可：<a href="https://creativecommons.org/licenses/by/2.5/" target="_blank" rel="noopener">CC BY 2.5</a>。展示进行了头部蒙版、缩放和卡通身体组合。原始文件保存在 assets/pets/wang-yibo-photo.jpg。</p>
+  </section>
+
+  <section class="credits-card">
+    <h2>卡通造型、动画与旁白</h2>
+    <p>卡通造型及动作由本项目绘制与编排。两位人物组合的视觉贡献统一按 <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a> 提供，许可不改变其余功能代码的状态。旁白由 macOS 本地普通合成语音生成，随插件打包为离线录音：婷婷（普通话）「主人，请喝水」；Eddy（普通话）「忙了一会儿，喝杯水吧」；Flo（普通话）「叮咚，补水时间到啦」；善怡（粤语）「主人，飲啖水，休息一下啦」。默认台词使用上述离线录音；自定义台词通过浏览器调用本机可用的中文音色朗读，不上传文案。这些声音不是头像人物的原声或声音模仿。本项目为个人提醒工具，未表示照片作者或人物对本工具的认可或代言。</p>
+  </section>
+
+  <section class="credits-card">
+    <h2>自选头像</h2>
+    <p>搜索优先使用 Wikimedia Commons，无法访问时自动改用 360 国内图片搜索。用户选取的头像在本机裁切、去除背景后缓存；原作品标题、作者或来源网站、版权说明及来源链接与头像一起保存，可在「伙伴设置」及提醒底部「头像来源」查看。裁切和动画组合不改变原照片的许可要求。国内搜索结果的版权以原网站说明为准，不视为 Wikimedia 的开放许可。也可以上传本地 JPG、PNG 或 WebP 照片，本地上传的头像仅在这台电脑上处理和保存，不附带外部来源链接。搜索和上传头像保存后，均可从「固定伙伴」中再次选择。</p>
+  </section>
+
+  <section class="credits-card">
+    <h2>本地抠图组件</h2>
+    <p>头像分割使用 Google MediaPipe Tasks Vision 1.2.3 与 Selfie Multiclass 256 × 256 模型，只保留主要人脸的头发与面部区域。运行库、模型和许可随扩展打包，均按 Apache-2.0 提供。模型只在本机运行，不上传照片。组件来源及校验和见安装目录 vendor/mediapipe/。</p>
+  </section>
+</body>
+</html>
