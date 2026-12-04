@@ -13,7 +13,7 @@
 @keyframes pet-speech-in{from{transform:translateY(4px);opacity:0}to{transform:translateY(0);opacity:1}}
 @keyframes pet-twinkle{0%,100%{opacity:.4}50%{opacity:1}}
 /* Hydration postcard: preserve the storyboard and its confirmation controls. */
-.theme-water .scene.has-pet{height:183px;background:#edf3f1}
+.theme-water .scene.has-pet{flex-basis:clamp(90px,28dvh,183px);height:clamp(90px,28dvh,183px);background:#edf3f1}
 .theme-water .scene.has-pet>.scene-caption,.theme-water .scene.has-pet>.scene-glow{display:none}
 .theme-water .reminder-shell h1{font-size:27px;margin-top:8px}
 .theme-water .moment-label{margin-top:17px}
@@ -39,3 +39,12 @@
 #pet-settings,#avatar-source{color:inherit;text-underline-offset:3px;font-size:7px}
 
 .pet-narration{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pet-tool-buttons{flex-shrink:0}
+@media(max-height:600px){
+  .pet-toolbar{padding-top:6px}
+  .theme-water .moment-label{margin-top:12px}
+  .theme-water .reminder-shell h1{font-size:25px;margin-top:7px}
+  .theme-water .scene{margin-top:12px}
+  .theme-water .reminder-detail{margin-top:10px;padding:10px 14px}
+  .theme-water .reminder-actions{margin-top:10px}
+  .theme-water .reminder-footer{margin-top:8px}
+}

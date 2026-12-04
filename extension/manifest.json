@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "片刻 · 日常提醒",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "给忙碌留一点空隙。喝水、吃饭、起身活动和上下班打卡，也可以创建自己的定时提醒。",
   "minimum_chrome_version": "120",
   "permissions": ["alarms", "storage"],

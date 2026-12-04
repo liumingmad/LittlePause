@@ -11,7 +11,13 @@
 5. 点击 Chrome 工具栏的拼图图标，将「片刻 · 日常提醒」固定到工具栏。
 6. 点击插件图标，点击任意提醒右侧的「预览」，即可查看弹窗效果。
 
-若使用 `dist/片刻提醒-Chrome-v1.7.0.zip`：先解压，再加载其中的 **pianke-reminder** 文件夹。不要直接选择 ZIP 文件；本包用于本地「加载已解压的扩展程序」，未发布到 Chrome 应用商店。
+若使用 `dist/片刻提醒-Chrome-v1.8.0.zip`：先解压，再加载其中的 **pianke-reminder** 文件夹。不要直接选择 ZIP 文件；本包用于本地「加载已解压的扩展程序」，未发布到 Chrome 应用商店。
+
+## v1.8 提醒窗口适配
+
+- 保留独立提醒窗口和系统标题栏，正式提醒与预览都在独立窗口显示。
+- 根据实际可用高度调整插画和间距，完成、稍后提醒及关闭按钮无需滚动即可点击；超长内容仅在中间区域滚动。
+- 支持小窗口、窄窗口和页面缩放，不增加网页内容脚本或网站访问权限。
 
 ## v1.7 上传头像与固定伙伴收藏
 
@@ -125,6 +131,7 @@ python3 scripts/package.py
 
 ```sh
 node scripts/browser-smoke.mjs
+node scripts/reminder-layout-smoke.mjs
 node scripts/pet-smoke.mjs
 node scripts/settings-smoke.mjs
 node scripts/cutout-smoke.mjs
@@ -132,6 +139,8 @@ node scripts/narration-smoke.mjs
 node scripts/avatar-fallback-smoke.mjs
 node scripts/avatar-library-smoke.mjs
 ```
+
+`scripts/reminder-layout-smoke.mjs` 验证五种提醒在 10 种页面尺寸、Chrome 实际 100%、125%、150%、200% 页面缩放及长自定义文案下，完成、稍后提醒和关闭按钮保持可见；同时通过真实闹钟验证独立弹窗类型、按钮操作及喝水确认记账。截图输出到 `output/playwright/reminder-layout/`。
 
 `scripts/pet-smoke.mjs` 额外验证两个人物头像、倒水与递杯阶段、离线音频、预览不加水、动画结束不加水、真实随机提醒、两个窗口并发确认仅加一次，以及减少动态效果。`scripts/record-pets.mjs` 可录制本地动画演示。
 
